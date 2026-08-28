@@ -1,0 +1,49 @@
+:root {
+  --tk-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --tk-mono: "Geist Mono Variable", ui-monospace, monospace;
+  --tk-display: 2rem;
+  --tk-display-line: 2.25rem;
+  --tk-title: 1.25rem;
+  --tk-title-line: 1.625rem;
+  --tk-heading: 0.9375rem;
+  --tk-heading-line: 1.25rem;
+  --tk-body: 0.875rem;
+  --tk-body-line: 1.25rem;
+  --tk-label: 0.8125rem;
+  --tk-label-line: 1.125rem;
+  --tk-meta: 0.71875rem;
+  --tk-meta-line: 1rem;
+
+  --tk-lime: #b9f45b;
+  --tk-ink: #070d08;
+
+  --surface-canvas: #050605;
+  --surface-sidebar: #060908;
+  --surface-workspace: var(--tk-ink);
+  --surface-panel: #0e110f;
+  --surface-raised: #151916;
+  --surface-selected: #1e231f;
+  --text-primary: #f0f5f2;
+  --text-secondary: #c4cdc8;
+  --text-muted: #8a958f;
+  --text-disabled: #5c6661;
+  --border-subtle: color-mix(in oklab, var(--text-primary) 9%, transparent);
+  --border-strong: color-mix(in oklab, var(--text-primary) 16%, transparent);
+  --accent: var(--tk-lime);
+  --accent-contrast: #080d0a;
+  --danger: #ff827a;
+  --warning: #e8ba63;
+  --info: #78c8d4;
+  --success: #82d6a5;
+  --focus-ring: var(--accent);
+
+  --tk-radius-control: 6px;
+  --tk-radius-panel: 10px;
+  --control-height-xs: 1.5rem;
+  --control-height-sm: 1.75rem;
+  --control-height-md: 2rem;
+  --control-height-lg: 2.25rem;
+  --motion-fast: 100ms;
+  --motion-standard: 140ms;
+  --tk-standard: cubic-bezier(0.2, 0, 0, 1);
+}

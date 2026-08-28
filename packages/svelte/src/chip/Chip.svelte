@@ -1,0 +1,40 @@
+<script lang="ts">
+import type { Snippet } from "svelte";
+import type { HTMLAttributes } from "svelte/elements";
+import { type ChipTone, chipTones } from "./styles";
+
+type Props = Omit<HTMLAttributes<HTMLSpanElement>, "children"> & {
+  children: Snippet;
+  size?: keyof typeof sizes;
+  status?: boolean;
+  tone?: ChipTone;
+};
+
+const sizes = {
+  inline: "h-[1lh] gap-1 rounded-sm px-1.5 text-[11px]",
+  xs: "gap-1 rounded-[5px] px-1.5 text-meta",
+  sm: "gap-1 rounded-control px-1.5 text-[12px]",
+  md: "gap-1.5 rounded-control px-2 text-label",
+  lg: "gap-1.5 rounded-lg px-2.5 text-body",
+};
+
+let { children, class: className, size = "sm", status = false, tone = "neutral", ...restProps }: Props = $props();
+</script>
+
+<span
+  {...restProps}
+  data-size={size}
+  class={[
+    "inline-flex shrink-0 items-center bg-current/10 font-[550] whitespace-nowrap ring-1 ring-current/10 ring-inset",
+    size !== "inline" && "control-size leading-none",
+    sizes[size],
+    chipTones[tone],
+    className,
+  ]}
+>
+  {#if status}<span
+      aria-hidden="true"
+      class="size-[0.4em] shrink-0 rounded-full bg-current"
+    ></span>{/if}
+  {@render children()}
+</span>

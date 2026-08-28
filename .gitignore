@@ -1,0 +1,14 @@
+.env
+.env.*
+!.env.example
+.mise.local.toml
+.mise.local.lock
+mise.local.toml
+mise.local.lock
+
+.cache/
+*.log
+
+node_modules/
+.pnpm-store/
+*.tsbuildinfo

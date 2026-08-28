@@ -1,0 +1,41 @@
+@theme {
+  --font-sans: var(--tk-sans);
+  --font-mono: var(--tk-mono);
+  --text-display: var(--tk-display);
+  --text-display--line-height: var(--tk-display-line);
+  --text-title: var(--tk-title);
+  --text-title--line-height: var(--tk-title-line);
+  --text-heading: var(--tk-heading);
+  --text-heading--line-height: var(--tk-heading-line);
+  --text-body: var(--tk-body);
+  --text-body--line-height: var(--tk-body-line);
+  --text-label: var(--tk-label);
+  --text-label--line-height: var(--tk-label-line);
+  --text-meta: var(--tk-meta);
+  --text-meta--line-height: var(--tk-meta-line);
+  --radius-control: var(--tk-radius-control);
+  --radius-panel: var(--tk-radius-panel);
+  --breakpoint-3xl: 112rem;
+  --ease-standard: var(--tk-standard);
+}
+
+@theme inline {
+  --color-surface-canvas: var(--surface-canvas);
+  --color-surface-sidebar: var(--surface-sidebar);
+  --color-surface-workspace: var(--surface-workspace);
+  --color-surface-panel: var(--surface-panel);
+  --color-surface-raised: var(--surface-raised);
+  --color-surface-selected: var(--surface-selected);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+  --color-text-disabled: var(--text-disabled);
+  --color-border-subtle: var(--border-subtle);
+  --color-border-strong: var(--border-strong);
+  --color-accent: var(--accent);
+  --color-accent-contrast: var(--accent-contrast);
+  --color-danger: var(--danger);
+  --color-warning: var(--warning);
+  --color-info: var(--info);
+  --color-success: var(--success);
+}

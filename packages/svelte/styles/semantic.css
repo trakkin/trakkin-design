@@ -1,0 +1,32 @@
+@utility control-size {
+  --control-height: var(--control-height-md);
+  height: var(--control-height);
+
+  &[data-size="xs"] {
+    --control-height: var(--control-height-xs);
+  }
+
+  &[data-size="sm"] {
+    --control-height: var(--control-height-sm);
+  }
+
+  &[data-size="lg"] {
+    --control-height: var(--control-height-lg);
+  }
+}
+
+@utility icon-button {
+  width: var(--control-height);
+  padding: 0;
+  border-radius: 32%;
+
+  @supports (corner-shape: squircle) {
+    border-radius: 48%;
+    corner-shape: squircle;
+  }
+
+  & svg {
+    width: calc(var(--control-height) / 2 + 0.125rem);
+    height: calc(var(--control-height) / 2 + 0.125rem);
+  }
+}

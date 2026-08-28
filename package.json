@@ -1,0 +1,28 @@
+{
+  "name": "@trakkin/design",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Design system for Trakkin",
+  "license": "Apache-2.0",
+  "author": "Elias Benbourenane",
+  "repository": "https://github.com/trakkin/trakkin-design",
+  "type": "module",
+  "scripts": {
+    "check": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
+    "test": "node --import tsx --test \"tests/*.test.ts\""
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "7.3.0",
+    "@tailwindcss/vite": "4.3.3",
+    "@trakkin/brand": "workspace:*",
+    "@trakkin/svelte": "workspace:*",
+    "@trakkin/tokens": "workspace:*",
+    "@types/node": "26.3.0",
+    "svelte": "5.56.10",
+    "svelte-check": "4.7.6",
+    "tailwindcss": "4.3.3",
+    "tsx": "4.23.12",
+    "typescript": "5.9.3",
+    "vite": "8.2.2"
+  }
+}

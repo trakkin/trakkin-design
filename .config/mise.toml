@@ -1,0 +1,50 @@
+[env]
+NODE_PATH = "{{config_root}}/node_modules"
+
+[settings]
+lockfile = true
+minimum_release_age = "3d"
+npm.package_manager = "pnpm"
+
+[tools]
+"aqua:evilmartians/lefthook" = "2.1.11"
+"aqua:pnpm/pnpm" = "11.24.0"
+"core:node" = "26.8.0"
+"npm:oxfmt" = "0.65.0"
+"npm:oxlint" = "1.80.0"
+"npm:oxlint-tsgolint" = "7.0.2001"
+
+[tasks.check]
+description = "Run all project checks"
+depends = ["check:format"]
+run = ["oxlint .", "pnpm check"]
+
+[tasks."check:format"]
+run = "oxfmt --check ."
+
+[tasks.fix]
+run = "oxlint --fix ."
+
+[tasks.format]
+run = "oxfmt ."
+
+[tasks.setup]
+description = "Install project dependencies and Git hooks"
+depends = ["setup:hooks"]
+run = "pnpm install --frozen-lockfile"
+
+[tasks."setup:hooks"]
+description = "Install Git hooks"
+run = "lefthook install"
+
+[tasks.test]
+description = "Run the component tests and build a Svelte consumer"
+run = "pnpm test"
+
+[tasks.update]
+description = "Update project tools and dependencies"
+run = [{ task = "update:tools" }, "pnpm update --recursive --latest"]
+
+[tasks."update:tools"]
+description = "Update mise-managed tools"
+run = "mise upgrade --bump"

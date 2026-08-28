@@ -1,0 +1,28 @@
+{
+  "name": "@trakkin/svelte",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Svelte components for Trakkin",
+  "license": "Apache-2.0",
+  "author": "Elias Benbourenane",
+  "repository": "https://github.com/trakkin/trakkin-design",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "svelte": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./styles.css": "./styles.css"
+  },
+  "dependencies": {
+    "@internationalized/date": "3.12.3",
+    "@lucide/svelte": "1.34.0",
+    "bits-ui": "2.19.0"
+  },
+  "peerDependencies": {
+    "@trakkin/tokens": "*",
+    "svelte": "^5.56.10",
+    "tailwindcss": "^4.3.3"
+  }
+}
