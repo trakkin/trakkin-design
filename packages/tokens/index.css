@@ -46,4 +46,5 @@
   --motion-fast: 100ms;
   --motion-standard: 140ms;
   --tk-standard: cubic-bezier(0.2, 0, 0, 1);
+  --tk-kinetic: cubic-bezier(0.2, 0.8, 0.2, 1);
 }

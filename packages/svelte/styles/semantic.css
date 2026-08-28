@@ -1,3 +1,7 @@
+@utility control-group {
+  @apply flex items-center gap-1.5 max-[22.5rem]:gap-1;
+}
+
 @utility control-size {
   --control-height: var(--control-height-md);
   height: var(--control-height);
@@ -29,4 +33,10 @@
     width: calc(var(--control-height) / 2 + 0.125rem);
     height: calc(var(--control-height) / 2 + 0.125rem);
   }
+}
+
+@utility toggle-control {
+  @apply inline-flex shrink-0 cursor-pointer items-center border border-border-strong bg-white/5 outline-none;
+  @apply transition-[background-color,border-color,box-shadow] duration-(--motion-standard) ease-standard hover:border-text-muted focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/25;
+  @apply data-[state=checked]:border-accent/50 data-[state=checked]:bg-accent/85 data-disabled:cursor-not-allowed data-disabled:opacity-45 data-readonly:cursor-default;
 }

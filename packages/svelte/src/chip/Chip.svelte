@@ -1,16 +1,19 @@
 <script lang="ts">
 import type { Snippet } from "svelte";
 import type { HTMLAttributes } from "svelte/elements";
+import type { ControlSize } from "../input/styles";
 import { type ChipTone, chipTones } from "./styles";
+
+type ChipSize = ControlSize | "inline";
 
 type Props = Omit<HTMLAttributes<HTMLSpanElement>, "children"> & {
   children: Snippet;
-  size?: keyof typeof sizes;
+  size?: ChipSize;
   status?: boolean;
   tone?: ChipTone;
 };
 
-const sizes = {
+const sizes: Record<ChipSize, string> = {
   inline: "h-[1lh] gap-1 rounded-sm px-1.5 text-[11px]",
   xs: "gap-1 rounded-[5px] px-1.5 text-meta",
   sm: "gap-1 rounded-control px-1.5 text-[12px]",

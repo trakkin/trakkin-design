@@ -17,6 +17,7 @@
   --radius-panel: var(--tk-radius-panel);
   --breakpoint-3xl: 112rem;
   --ease-standard: var(--tk-standard);
+  --ease-kinetic: var(--tk-kinetic);
 }
 
 @theme inline {
