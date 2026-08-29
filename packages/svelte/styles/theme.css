@@ -15,6 +15,7 @@
   --text-meta--line-height: var(--tk-meta-line);
   --radius-control: var(--tk-radius-control);
   --radius-panel: var(--tk-radius-panel);
+  --radius-overlay: var(--tk-radius-overlay);
   --breakpoint-3xl: 112rem;
   --ease-standard: var(--tk-standard);
   --ease-kinetic: var(--tk-kinetic);

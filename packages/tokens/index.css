@@ -39,12 +39,18 @@
 
   --tk-radius-control: 6px;
   --tk-radius-panel: 10px;
+  --tk-radius-overlay: 14px;
   --control-height-xs: 1.5rem;
   --control-height-sm: 1.75rem;
   --control-height-md: 2rem;
   --control-height-lg: 2.25rem;
+  --page-gutter: 1.5rem;
   --motion-fast: 100ms;
   --motion-standard: 140ms;
   --tk-standard: cubic-bezier(0.2, 0, 0, 1);
   --tk-kinetic: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  @media (width < 40rem) {
+    --page-gutter: 1rem;
+  }
 }

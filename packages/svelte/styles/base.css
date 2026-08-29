@@ -61,6 +61,13 @@
   }
 }
 
+@layer components {
+  .dot-field {
+    background: radial-gradient(circle, currentColor 1px, transparent 1.2px) center / 10px 10px;
+    mask-image: radial-gradient(ellipse at center, black, transparent 72%);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

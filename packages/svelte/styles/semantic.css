@@ -1,3 +1,7 @@
+@utility page-gutter {
+  padding-inline: var(--page-gutter);
+}
+
 @utility control-group {
   @apply flex items-center gap-1.5 max-[22.5rem]:gap-1;
 }
