@@ -20,7 +20,7 @@ test("an app can bundle the components and theme without scanning its own files"
   assert.match(styles, /\.text-accent\b/);
 });
 
-test("server rendering disables a busy action", async (t) => {
+test("server rendering titles the document and disables a busy action", async (t) => {
   const server = await createServer({
     plugins: [svelte(), tailwindcss()],
     server: { middlewareMode: true, watch: null, hmr: false },
@@ -30,7 +30,8 @@ test("server rendering disables a busy action", async (t) => {
   t.after(() => server.close());
   const { default: component } = await server.ssrLoadModule("/tests/Consumer.svelte");
   const { render } = await server.ssrLoadModule("svelte/server");
-  const { body } = render(component);
+  const { head, body } = render(component);
+  assert.match(head, /<title>Trakkin · Library<\/title>/);
   const refresh = body.match(/<button\b[^>]*aria-label="Refresh"[^>]*>/)?.[0];
   assert.ok(refresh);
   assert.match(refresh, /aria-busy="true"/);

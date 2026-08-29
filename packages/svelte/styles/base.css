@@ -62,6 +62,16 @@
 }
 
 @layer components {
+  .app-canvas {
+    background: var(--canvas-background);
+  }
+
+  .app-workspace {
+    position: relative;
+    background: var(--workspace-background);
+    box-shadow: var(--workspace-shadow);
+  }
+
   .dot-field {
     background: radial-gradient(circle, currentColor 1px, transparent 1.2px) center / 10px 10px;
     mask-image: radial-gradient(ellipse at center, black, transparent 72%);
