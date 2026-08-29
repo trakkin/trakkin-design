@@ -45,6 +45,7 @@
   --control-height-md: 2rem;
   --control-height-lg: 2.25rem;
   --page-gutter: 1.5rem;
+  --toolbar-padding: 0.75rem;
   --motion-fast: 100ms;
   --motion-standard: 140ms;
   --tk-standard: cubic-bezier(0.2, 0, 0, 1);
