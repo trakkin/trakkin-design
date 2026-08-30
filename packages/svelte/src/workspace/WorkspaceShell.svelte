@@ -98,6 +98,14 @@ provideWorkspace({ formatTitle: (title) => formatTitle(title) });
             align="end"
             class="min-w-48"
           >
+            {#if brand.detail}
+              <p
+                class="px-2 py-1.5 text-meta text-text-muted"
+                title={brand.detail}
+              >
+                {brand.detail}
+              </p>
+            {/if}
             {#each navigation as item (item.href)}
               {@const active = current === item.href}
               <DropdownMenu.Item

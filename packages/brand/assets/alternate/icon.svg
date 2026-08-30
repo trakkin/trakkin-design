@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 388 388" role="img" aria-labelledby="alternate-icon-title">
+<title id="alternate-icon-title">Trakkin Alternate Icon</title>
+<defs xmlns="http://www.w3.org/2000/svg">
+    <clipPath id="alternate-icon-over" clipPathUnits="userSpaceOnUse">
+      <path d="M -100 -100 H 55.84006932 V 140.76 H 111.43993068 V -100 H 315 V 380 H -100 Z"/>
+    </clipPath>
+    <clipPath id="alternate-icon-under" clipPathUnits="userSpaceOnUse">
+      <path d="M -100 -100 H 315 V 398.08496101 L -100 -16.91503899 Z M -100 61.71503899 L 315 476.71503899 V 585 H -100 Z"/>
+    </clipPath>
+  </defs>
+<rect width="388" height="388" fill="#B9F45B" rx="92"/><g transform="translate(102.2 55.32) scale(1)"><g stroke="#070D08" color="#070D08"><g id="alternate-icon-mark" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" inkscape:label="Double K" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="36.72" xmlns="http://www.w3.org/2000/svg">
+    <path id="alternate-icon-left-k" inkscape:label="First K" clip-path="url(#alternate-icon-over)" d="M18.36 18.36V263.16M129.88 29.24L18.36 140.76L129.88 252.28"/>
+    <path id="alternate-icon-right-k" inkscape:label="Second K" clip-path="url(#alternate-icon-under)" d="M83.64 18.36V263.16M195.16 29.24L83.64 140.76L195.16 252.28" stroke="currentColor"/>
+    <path id="alternate-icon-bridge" inkscape:label="Crossover" d="M51 173.4L125.8 248.2"/>
+  </g></g></g>
+</svg>

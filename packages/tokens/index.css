@@ -49,6 +49,7 @@
   --page-header-padding: 0.875rem;
   --page-title-basis: 12rem;
   --toolbar-padding: 0.75rem;
+  --section-gap: 1.25rem;
   --motion-fast: 100ms;
   --motion-standard: 140ms;
   --tk-standard: cubic-bezier(0.2, 0, 0, 1);
@@ -64,5 +65,32 @@
   @media (width < 40rem) {
     --page-gutter: 1rem;
     --page-header-padding: 0.75rem;
+  }
+}
+
+:root[data-density="compact"] {
+  --tk-title: 1.125rem;
+  --tk-title-line: 1.5rem;
+  --tk-body: 0.8125rem;
+  --tk-body-line: 1.125rem;
+  --control-height-sm: 1.5rem;
+  --control-height-md: 1.75rem;
+  --control-height-lg: 2rem;
+  --sidebar-width: 13rem;
+  --page-gutter: 1rem;
+  --page-header-padding: 0.5rem;
+  --page-title-basis: 8rem;
+  --toolbar-padding: 0.5rem;
+  --section-gap: 0.75rem;
+
+  @media (width < 40rem) {
+    --page-gutter: 0.75rem;
+  }
+
+  @media (pointer: coarse) {
+    --control-height-xs: 1.75rem;
+    --control-height-sm: 2rem;
+    --control-height-md: 2.25rem;
+    --control-height-lg: 2.5rem;
   }
 }
