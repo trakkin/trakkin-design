@@ -22,12 +22,29 @@ type Props = {
   current?: string;
   onnavigate: (href: string) => void;
   sidebarFooter: Snippet;
+  scrollable?: boolean;
+  workspace?: HTMLElement;
   children: Snippet;
 };
 
-let { brand, formatTitle, navigation, current, onnavigate, sidebarFooter, children }: Props = $props();
+let {
+  brand,
+  formatTitle,
+  navigation,
+  current,
+  onnavigate,
+  sidebarFooter,
+  scrollable = false,
+  workspace = $bindable(),
+  children,
+}: Props = $props();
 
-provideWorkspace({ formatTitle: (title) => formatTitle(title) });
+provideWorkspace({
+  get scrollable() {
+    return scrollable;
+  },
+  formatTitle: (title) => formatTitle(title),
+});
 </script>
 
 <a
@@ -126,8 +143,12 @@ provideWorkspace({ formatTitle: (title) => formatTitle(title) });
       </header>
       <main
         id="workspace"
+        bind:this={workspace}
         tabindex="-1"
-        class="min-h-0 min-w-0 flex-1 overflow-hidden"
+        class={[
+          "min-h-0 min-w-0 flex-1",
+          scrollable ? "scroll-pt-8 overflow-auto overscroll-contain" : "overflow-hidden",
+        ]}
       >
         {@render children()}
       </main>
