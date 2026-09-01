@@ -1,3 +1,4 @@
+export * as AlertDialog from "./alert-dialog";
 export * from "./button";
 export { default as Checkbox } from "./Checkbox.svelte";
 export * from "./chip";
