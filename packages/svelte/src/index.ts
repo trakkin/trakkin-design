@@ -1,6 +1,7 @@
 export * from "./button";
 export { default as Checkbox } from "./Checkbox.svelte";
 export * from "./chip";
+export * as Dialog from "./dialog";
 export { default as Disclosure } from "./Disclosure.svelte";
 export * as DropdownMenu from "./dropdown-menu";
 export { default as EmptyState } from "./EmptyState.svelte";

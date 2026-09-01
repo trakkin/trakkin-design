@@ -22,6 +22,7 @@
   --surface-workspace: var(--tk-ink);
   --surface-panel: #0e110f;
   --surface-raised: #151916;
+  --surface-overlay: color-mix(in oklab, var(--surface-panel) 60%, var(--surface-raised));
   --surface-selected: #1e231f;
   --text-primary: #f0f5f2;
   --text-secondary: #c4cdc8;
@@ -50,8 +51,10 @@
   --page-title-basis: 12rem;
   --toolbar-padding: 0.75rem;
   --section-gap: 1.25rem;
+  --dialog-padding: 1.25rem;
   --motion-fast: 100ms;
   --motion-standard: 140ms;
+  --motion-emphasis: 180ms;
   --tk-standard: cubic-bezier(0.2, 0, 0, 1);
   --tk-kinetic: cubic-bezier(0.2, 0.8, 0.2, 1);
   --canvas-background:
@@ -65,6 +68,7 @@
   @media (width < 40rem) {
     --page-gutter: 1rem;
     --page-header-padding: 0.75rem;
+    --dialog-padding: 1rem;
   }
 }
 
@@ -82,6 +86,7 @@
   --page-title-basis: 8rem;
   --toolbar-padding: 0.5rem;
   --section-gap: 0.75rem;
+  --dialog-padding: 0.75rem;
 
   @media (width < 40rem) {
     --page-gutter: 0.75rem;
