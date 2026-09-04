@@ -18,6 +18,7 @@ export { default as Pagination } from "./Pagination.svelte";
 export * from "./panel";
 export { default as SearchToolbar } from "./SearchToolbar.svelte";
 export { default as SectionHeading } from "./SectionHeading.svelte";
+export * from "./select";
 export { default as Spinner } from "./Spinner.svelte";
 export { default as Switch } from "./Switch.svelte";
 export { default as UnavailableState } from "./UnavailableState.svelte";
