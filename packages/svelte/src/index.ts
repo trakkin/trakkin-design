@@ -21,6 +21,7 @@ export { default as SectionHeading } from "./SectionHeading.svelte";
 export * from "./select";
 export { default as Spinner } from "./Spinner.svelte";
 export { default as Switch } from "./Switch.svelte";
+export { default as Table } from "./Table.svelte";
 export * as Tabs from "./tabs";
 export { default as UnavailableState } from "./UnavailableState.svelte";
 export * from "./workspace";
