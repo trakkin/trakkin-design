@@ -1,6 +1,6 @@
 <script lang="ts">
 import favicon from "@trakkin/brand/main/icon.svg";
-import { IconButton, PageFrame, WorkspaceShell } from "@trakkin/svelte";
+import { IconButton, PageFrame, Tabs, WorkspaceShell } from "@trakkin/svelte";
 import "./consumer.css";
 </script>
 
@@ -19,9 +19,18 @@ import "./consumer.css";
 >
   {#snippet sidebarFooter()}{/snippet}
   <PageFrame title="Library">
-    <IconButton
-      label="Refresh"
-      loading
-    />
+    <Tabs.Navigation
+      label="Views"
+      items={[
+        { label: "Overview", href: "/overview" },
+        { label: "Details", href: "/details" },
+      ]}
+      current="/details"
+    >
+      <IconButton
+        label="Refresh"
+        loading
+      />
+    </Tabs.Navigation>
   </PageFrame>
 </WorkspaceShell>
