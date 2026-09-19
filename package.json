@@ -17,12 +17,12 @@
     "@trakkin/brand": "workspace:*",
     "@trakkin/svelte": "workspace:*",
     "@trakkin/tokens": "workspace:*",
-    "@types/node": "26.3.0",
-    "svelte": "5.56.10",
+    "@types/node": "26.6.1",
+    "svelte": "5.57.0",
     "svelte-check": "4.7.6",
     "tailwindcss": "4.3.3",
-    "tsx": "4.23.12",
+    "tsx": "4.23.13",
     "typescript": "5.9.3",
-    "vite": "8.2.2"
+    "vite": "8.3.0"
   }
 }
