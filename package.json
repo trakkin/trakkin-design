@@ -9,7 +9,7 @@
   "type": "module",
   "scripts": {
     "check": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
-    "test": "node --import tsx --test \"tests/*.test.ts\""
+    "test": "node --import tsx --test \"packages/*/tests/*.test.ts\" \"tests/*.test.ts\""
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "7.3.0",

@@ -13,6 +13,7 @@
       "svelte": "./src/index.ts",
       "default": "./src/index.ts"
     },
+    "./preferences": "./src/preferences.ts",
     "./styles.css": "./styles.css"
   },
   "dependencies": {
