@@ -2,6 +2,10 @@
   padding-inline: var(--page-gutter);
 }
 
+@utility code-block {
+  @apply overflow-auto rounded-control border border-border-subtle bg-surface-canvas px-2.5 py-2 font-mono text-text-secondary;
+}
+
 @utility menu-surface {
   @apply rounded-control border border-border-subtle bg-surface-raised;
 }
