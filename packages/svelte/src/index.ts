@@ -9,6 +9,7 @@ export { default as EmptyState } from "./EmptyState.svelte";
 export { default as FilterSwitch } from "./FilterSwitch.svelte";
 export * from "./input";
 export { default as LoadingState } from "./LoadingState.svelte";
+export { default as MediaArtwork, type ArtworkImage } from "./MediaArtwork.svelte";
 export { default as MetadataGrid } from "./MetadataGrid.svelte";
 export { default as NoResults } from "./NoResults.svelte";
 export { default as Notice } from "./Notice.svelte";

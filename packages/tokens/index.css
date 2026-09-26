@@ -52,6 +52,7 @@
   --toolbar-padding: 0.75rem;
   --section-gap: 1.25rem;
   --dialog-padding: 1.25rem;
+  --thumbnail-width: 2.25rem;
   --motion-fast: 100ms;
   --motion-standard: 140ms;
   --motion-emphasis: 180ms;
@@ -87,6 +88,7 @@
   --toolbar-padding: 0.5rem;
   --section-gap: 0.75rem;
   --dialog-padding: 0.75rem;
+  --thumbnail-width: 1.75rem;
 
   @media (width < 40rem) {
     --page-gutter: 0.75rem;
