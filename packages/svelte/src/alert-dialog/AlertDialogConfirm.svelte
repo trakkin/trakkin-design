@@ -13,6 +13,7 @@ type Props = {
   onconfirm: () => void;
   onCloseAutoFocus?: AlertDialog.ContentProps["onCloseAutoFocus"];
   busy: boolean;
+  allowCloseWhileBusy?: boolean;
   disabled?: boolean;
   error?: string;
   variant?: "primary" | "danger";
@@ -26,18 +27,20 @@ let {
   onconfirm,
   onCloseAutoFocus,
   busy,
+  allowCloseWhileBusy = false,
   disabled,
   error,
   variant = "danger",
   children,
   details,
 }: Props = $props();
+const locked = $derived(busy && !allowCloseWhileBusy);
 </script>
 
 <AlertDialogContent
   {onCloseAutoFocus}
-  escapeKeydownBehavior={busy ? "ignore" : "close"}
-  interactOutsideBehavior={busy ? "ignore" : "close"}
+  escapeKeydownBehavior={locked ? "ignore" : "close"}
+  interactOutsideBehavior={locked ? "ignore" : "close"}
 >
   {#snippet header()}
     <AlertDialog.Title class="text-heading font-semibold wrap-anywhere">{title}</AlertDialog.Title>
@@ -48,7 +51,7 @@ let {
   {@render details?.()}
   {#if error}<Notice>{error}</Notice>{/if}
   {#snippet footer()}
-    <AlertDialogCancel disabled={busy}>Cancel</AlertDialogCancel>
+    <AlertDialogCancel disabled={locked}>Cancel</AlertDialogCancel>
     <AlertDialogAction
       {variant}
       disabled={busy || disabled}
