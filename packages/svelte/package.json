@@ -18,12 +18,12 @@
   },
   "dependencies": {
     "@internationalized/date": "3.12.3",
-    "@lucide/svelte": "1.47.0",
-    "bits-ui": "2.19.2"
+    "@lucide/svelte": "1.49.0",
+    "bits-ui": "2.19.3"
   },
   "peerDependencies": {
     "@trakkin/tokens": "*",
-    "svelte": "^5.57.0",
+    "svelte": "^5.57.1",
     "tailwindcss": "^4.3.3"
   }
 }
