@@ -22,6 +22,8 @@ type Props = {
   current?: string;
   onnavigate: (href: string) => void;
   sidebarFooter: Snippet;
+  mobileActions?: Snippet;
+  mobileFooter?: Snippet;
   scrollable?: boolean;
   workspace?: HTMLElement;
   children: Snippet;
@@ -34,6 +36,8 @@ let {
   current,
   onnavigate,
   sidebarFooter,
+  mobileActions,
+  mobileFooter,
   scrollable = false,
   workspace = $bindable(),
   children,
@@ -101,6 +105,7 @@ provideWorkspace({
           {brand}
           compact
         />
+        {@render mobileActions?.()}
         <DropdownMenu.Root>
           <DropdownMenu.Trigger>
             {#snippet child({ props })}
@@ -152,6 +157,13 @@ provideWorkspace({
       >
         {@render children()}
       </main>
+      {#if mobileFooter}
+        <div
+          class="shrink-0 border-t border-border-subtle px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] empty:hidden lg:hidden"
+        >
+          {@render mobileFooter()}
+        </div>
+      {/if}
     </section>
   </div>
 </div>

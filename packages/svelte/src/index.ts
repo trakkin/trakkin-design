@@ -1,3 +1,4 @@
+export { default as AccountMenu } from "./AccountMenu.svelte";
 export * as AlertDialog from "./alert-dialog";
 export * from "./button";
 export { default as Checkbox } from "./Checkbox.svelte";
