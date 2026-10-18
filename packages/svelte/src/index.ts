@@ -7,6 +7,8 @@ export * as Dialog from "./dialog";
 export { default as Disclosure } from "./Disclosure.svelte";
 export * as DropdownMenu from "./dropdown-menu";
 export { default as EmptyState } from "./EmptyState.svelte";
+export { default as FilterSearch } from "./search/FilterSearch.svelte";
+export type { FilterEditor, FilterHint, FilterStep, SearchField, SearchFilter } from "./search/editor";
 export { default as FilterSwitch } from "./FilterSwitch.svelte";
 export * from "./input";
 export { default as LoadingState } from "./LoadingState.svelte";
