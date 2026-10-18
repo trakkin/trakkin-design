@@ -5,6 +5,7 @@
 import ArrowLeft from "@lucide/svelte/icons/arrow-left";
 import FunnelX from "@lucide/svelte/icons/funnel-x";
 import ListFilterPlus from "@lucide/svelte/icons/list-filter-plus";
+import RefreshCw from "@lucide/svelte/icons/refresh-cw";
 import Search from "@lucide/svelte/icons/search";
 import Tags from "@lucide/svelte/icons/tags";
 import X from "@lucide/svelte/icons/x";
@@ -29,10 +30,12 @@ type Props = {
   class?: string;
   text: string;
   maxlength?: number;
-  fields: F[];
+  fields?: F[];
   filters: SearchFilter<F>[] | null;
   match?: "all" | "any";
   editor: FilterEditor<F>;
+  error?: string;
+  onrequest?: () => void;
   oninput: (text: string) => void;
   onsubmit: () => void;
   onfilter: (filters: SearchFilter<F>[], match: "all" | "any") => void;
@@ -49,6 +52,8 @@ let {
   filters,
   match,
   editor,
+  error,
+  onrequest,
   oninput,
   onsubmit,
   onfilter,
@@ -65,7 +70,7 @@ let term = $state("");
 let problem = $state("");
 let filterError = $state("");
 const applied = $derived(filters ?? []);
-const disabled = $derived(filters === null);
+const disabled = $derived(!!fields && filters === null);
 const value = $derived(step ? term : text);
 const prompt = $derived(step ? editor.placeholder(step) : placeholder);
 const inputMode = $derived(
@@ -78,7 +83,7 @@ const prefix = $derived.by(() => {
   if (step.kind === "operator") return step.field.label;
   return [step.field.label, step.operator.label, step.lower && step.lower + " and"].filter(Boolean).join(" ");
 });
-const choices = $derived(open && !disabled ? editor.suggestions(fields, step, value) : []);
+const choices = $derived(open && fields && !disabled ? editor.suggestions(fields, step, value) : []);
 const visible = $derived(open && !disabled && (!!step || !text || choices.length > 0));
 const selected = $derived(active < 0 && step && term && choices.length ? 0 : active);
 const groupLabel = (group: F["group"]) => editor.groupLabel?.(group) ?? group;
@@ -255,7 +260,7 @@ function keys(event: KeyboardEvent) {
         />
       {/if}
       {#each applied as condition (fieldId(condition.field))}
-        {@const name = editor.filterLabel(condition, fields)}
+        {@const name = editor.filterLabel(condition, fields ?? [])}
         {@const Icon = editor.icon?.(condition.field.group) ?? Tags}
         <Chip
           class="max-w-full gap-0! pr-0!"
@@ -285,7 +290,9 @@ function keys(event: KeyboardEvent) {
           />
         </Chip>
       {/each}
-      {#if disabled}<span class="shrink-0 text-meta text-text-muted">Unavailable filter</span>{/if}
+      {#if filters === null}<span class="shrink-0 text-meta text-text-muted"
+          >{fields ? "Unavailable filter" : "Filters"}</span
+        >{/if}
       <div
         class={[
           "flex min-h-[calc(var(--control-height-md)-6px)] min-w-0 max-w-full grow shrink-0 items-center gap-1.5",
@@ -319,7 +326,7 @@ function keys(event: KeyboardEvent) {
           aria-controls={visible ? id : undefined}
           aria-activedescendant={choices[selected] ? `${id}-${selected}` : undefined}
           aria-invalid={!!problem}
-          aria-describedby={visible && problem ? `${id}-error` : visible && help ? `${id}-help` : undefined}
+          aria-describedby={visible && (problem || error) ? `${id}-error` : visible && help ? `${id}-help` : undefined}
           {maxlength}
           autocomplete="off"
           spellcheck={false}
@@ -329,6 +336,7 @@ function keys(event: KeyboardEvent) {
           {value}
           onfocus={() => {
             revealInput();
+            onrequest?.();
             open = true;
           }}
           onclick={() => (open = true)}
@@ -361,7 +369,7 @@ function keys(event: KeyboardEvent) {
               move({ kind: "fields" });
             }}
           />
-          {#if disabled || applied.length > 1}
+          {#if filters === null || applied.length > 1}
             <IconButton
               label="Clear filters"
               size="xs"
@@ -401,13 +409,23 @@ function keys(event: KeyboardEvent) {
         icon={editor.icon}
         onchoose={choose}
       />
-      {#if problem}
+      {#if problem || error}
         <p
           id={`${id}-error`}
           role="alert"
-          class="px-2 py-2 text-meta text-danger"
+          class="flex items-center gap-2 px-2 py-2 text-meta text-danger"
         >
-          {problem}
+          {problem || error}
+          {#if error && onrequest}
+            <IconButton
+              size="xs"
+              class="ml-auto"
+              label="Retry filter hints"
+              icon={RefreshCw}
+              onpointerdown={(event: PointerEvent) => event.preventDefault()}
+              onclick={onrequest}
+            />
+          {/if}
         </p>
       {:else if help}
         <p
@@ -421,11 +439,13 @@ function keys(event: KeyboardEvent) {
           role="status"
           class="px-2 py-2 text-meta text-text-muted"
         >
-          {value
-            ? "No matching hints."
-            : step?.kind === "value"
-              ? "Enter a value to continue."
-              : "No filters available."}
+          {!fields
+            ? "Loading filters\u2026"
+            : value
+              ? "No matching hints."
+              : step?.kind === "value"
+                ? "Enter a value to continue."
+                : "No filters available."}
         </p>
       {/if}
     </div>
