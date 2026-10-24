@@ -1,3 +1,4 @@
+export type { TabsVariant } from "./styles";
 export { default as Content } from "./TabsContent.svelte";
 export { default as List } from "./TabsList.svelte";
 export { default as Navigation } from "./TabsNavigation.svelte";

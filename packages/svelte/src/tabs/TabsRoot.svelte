@@ -1,9 +1,15 @@
 <script lang="ts">
 import { Tabs as Primitive } from "bits-ui";
+import { provideTabsVariant } from "./context";
+import type { TabsVariant } from "./styles";
 
-type Props = Primitive.RootProps;
+type Props = Primitive.RootProps & {
+  variant?: TabsVariant;
+};
 
-let { value = $bindable(), children, class: className, ...restProps }: Props = $props();
+let { value = $bindable(), children, class: className, variant = "underline", ...restProps }: Props = $props();
+
+provideTabsVariant(() => variant);
 </script>
 
 <Primitive.Root

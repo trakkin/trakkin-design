@@ -17,6 +17,9 @@ importers:
       '@trakkin/brand':
         specifier: workspace:*
         version: link:packages/brand
+      '@trakkin/mapping-editor':
+        specifier: workspace:*
+        version: link:packages/mapping-editor
       '@trakkin/svelte':
         specifier: workspace:*
         version: link:packages/svelte
@@ -46,6 +49,12 @@ importers:
         version: 8.3.3(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)
 
   packages/brand: {}
+
+  packages/mapping-editor:
+    dependencies:
+      '@lucide/svelte':
+        specifier: 1.49.0
+        version: 1.49.0(svelte@5.57.1)
 
   packages/svelte:
     dependencies:

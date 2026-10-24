@@ -13,4 +13,5 @@ export const widths = {
   md: "max-w-md",
   lg: "max-w-xl",
   xl: "max-w-2xl",
+  wide: "max-w-[52rem]",
 };

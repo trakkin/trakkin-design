@@ -15,6 +15,7 @@
     "@sveltejs/vite-plugin-svelte": "7.3.1",
     "@tailwindcss/vite": "4.3.3",
     "@trakkin/brand": "workspace:*",
+    "@trakkin/mapping-editor": "workspace:*",
     "@trakkin/svelte": "workspace:*",
     "@trakkin/tokens": "workspace:*",
     "@types/node": "26.6.5",

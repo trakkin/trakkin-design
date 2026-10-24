@@ -16,12 +16,12 @@ let { label, items, current, wrap = false, children }: Props = $props();
 <div class="page-gutter @container flex min-w-0 shrink-0 flex-wrap items-center gap-x-5 border-b border-border-subtle">
   <nav
     aria-label={label}
-    class={[tabsListClasses, "min-w-0 self-stretch", wrap ? "flex-wrap gap-y-0 max-sm:gap-x-2" : "overflow-x-auto"]}
+    class={[tabsListClasses(), "min-w-0 self-stretch", wrap ? "flex-wrap gap-y-0 max-sm:gap-x-2" : "overflow-x-auto"]}
   >
     {#each items as item (item.href)}
       {@const active = current === item.href}
       <a
-        class={tabsTriggerClasses}
+        class={tabsTriggerClasses()}
         href={item.href}
         aria-current={active ? "page" : undefined}
         data-state={active ? "active" : "inactive"}>{item.label}</a

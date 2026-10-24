@@ -1,5 +1,6 @@
 <script lang="ts">
 import favicon from "@trakkin/brand/main/icon.svg";
+import { MappingOperator } from "@trakkin/mapping-editor";
 import { IconButton, PageFrame, Tabs, WorkspaceShell } from "@trakkin/svelte";
 import "./consumer.css";
 </script>
@@ -32,5 +33,6 @@ import "./consumer.css";
         loading
       />
     </Tabs.Navigation>
+    <MappingOperator value="<=>" />
   </PageFrame>
 </WorkspaceShell>
