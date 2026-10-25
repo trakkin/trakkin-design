@@ -1,5 +1,5 @@
 <script lang="ts">
-import { Dialog, LoadingState, Notice, TextInput } from "@trakkin/svelte";
+import { Dialog, LoadingState, Notice, Select, TextInput } from "@trakkin/svelte";
 import { useEditorSource } from "./context";
 import { pastedReference } from "./reference";
 import type { MappingEntry } from "./types";
@@ -16,6 +16,7 @@ let loading = $state(false);
 let failure = $state("");
 let input = $state<HTMLInputElement>();
 let active = $state(0);
+let chosen = $state<Record<string, string>>({});
 const pasted = $derived(pastedReference(query));
 const term = $derived(pasted ?? query.trim());
 const choices = $derived(
@@ -27,6 +28,7 @@ const choices = $derived(
 $effect(() => {
   const controller = new AbortController();
   active = 0;
+  chosen = {};
   entries = [];
   failure = "";
   loading = !!term;
@@ -47,12 +49,26 @@ $effect(() => {
   };
 });
 
+function pick(entry: MappingEntry) {
+  const identifier = entry.identifiers?.find((item) => item.reference === chosen[entry.reference]);
+  onpick(identifier ? { ...entry, reference: identifier.reference, parts: identifier.parts } : entry);
+}
+
+function identifiers(entry: MappingEntry) {
+  const all = entry.identifiers ?? [];
+  const namespace = (reference: string) => reference.split("://")[0] ?? reference;
+  return all.map(({ reference }) => {
+    const shared = all.filter((other) => namespace(other.reference) === namespace(reference)).length > 1;
+    return { value: reference, label: "via " + (shared ? reference : namespace(reference)) };
+  });
+}
+
 function keys(event: KeyboardEvent) {
   if (!choices.length || event.isComposing) return;
   if (event.key === "Enter") {
     event.preventDefault();
     const choice = choices[active];
-    if (choice) onpick(choice);
+    if (choice) pick(choice);
   } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
     event.preventDefault();
     active = (active + (event.key === "ArrowUp" ? -1 : 1) + choices.length) % choices.length;
@@ -111,21 +127,37 @@ function keys(event: KeyboardEvent) {
         {id}
       >
         {#each choices as entry, index (entry.reference)}
-          <button
-            id={id + "-" + index}
-            type="button"
-            tabindex="-1"
-            role="option"
-            aria-selected={index === active}
-            class="interactive-row w-full rounded-control px-2 py-1.5 text-left aria-selected:bg-surface-selected"
-            onclick={() => onpick(entry)}
+          {@const via = identifiers(entry)}
+          <div
+            role="none"
+            class="flex items-center gap-1"
           >
-            <span class="min-w-0 wrap-anywhere"
-              ><strong>{entry.title || (entry.detail ? "Untitled" : "Use reference")}</strong><span
-                class="block text-meta text-text-muted">{entry.detail}</span
-              ><code class="text-meta">{entry.reference}</code></span
+            <button
+              id={id + "-" + index}
+              type="button"
+              tabindex="-1"
+              role="option"
+              aria-selected={index === active}
+              class="interactive-row min-w-0 flex-1 rounded-control px-2 py-1.5 text-left aria-selected:bg-surface-selected"
+              onclick={() => pick(entry)}
             >
-          </button>
+              <span class="min-w-0 wrap-anywhere"
+                ><strong>{entry.title || (entry.detail ? "Untitled" : "Use reference")}</strong><span
+                  class="block text-meta text-text-muted">{entry.detail}</span
+                ><code class="text-meta">{chosen[entry.reference] ?? entry.reference}</code></span
+              >
+            </button>
+            {#if via.length > 1}
+              <Select
+                ariaLabel="Identifier to map"
+                controlSize="xs"
+                class="max-w-40 shrink-0"
+                value={chosen[entry.reference] ?? entry.reference}
+                items={via}
+                onValueChange={(value) => (chosen[entry.reference] = value)}
+              />
+            {/if}
+          </div>
         {/each}
       </div>
     </Dialog.Body>

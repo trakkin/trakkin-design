@@ -32,12 +32,15 @@ export type MappingField = { name: string };
 
 export type MappingPart = { target: string; fields: MappingField[] };
 
+export type MappingIdentifier = { reference: string; parts: MappingPart[] };
+
 export type MappingEntry = {
   reference: string;
   title: string;
   detail: string;
   link: string | null;
   parts: MappingPart[];
+  identifiers?: MappingIdentifier[];
 };
 
 export type MappingCheck = {
