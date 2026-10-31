@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { complete, emptyForm, scope, selection } from "../src/form";
+import { complete, emptyForm, extend, matches, scope, selection } from "../src/form";
 
 test("a form is complete once every selection names an entry", () => {
   const form = emptyForm();
@@ -8,6 +8,21 @@ test("a form is complete once every selection names an entry", () => {
   form.left.selections[0].reference = "a://1";
   form.right.selections[0].reference = "b://1";
   assert.equal(complete(form), true);
+});
+
+test("positions match predicates numerically and extend into ranges", () => {
+  const predicates = extend(
+    [{ name: "episode", kind: "exact", value: "2" }],
+    { season: "1", episode: "10" },
+    "episode",
+  );
+  assert.deepEqual(predicates, [
+    { name: "season", kind: "exact", value: "1" },
+    { name: "episode", kind: "range", lower: "2", upper: "10" },
+  ]);
+  assert.equal(matches(predicates, { season: "1", episode: "9" }), true);
+  assert.equal(matches(predicates, { season: "1", episode: "11" }), false);
+  assert.equal(matches(predicates, { episode: "9" }), false);
 });
 
 test("a selection summarises the part it covers in the entry's own terms", () => {

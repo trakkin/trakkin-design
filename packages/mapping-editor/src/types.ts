@@ -28,7 +28,7 @@ export type Location = { side: Side; index: number };
 
 export type MappingDiagnostic = { severity: "error" | "warning"; message: string; location: Location | null };
 
-export type MappingField = { name: string };
+export type MappingField = { name: string; role: "view" | "segment" | "ordinal" };
 
 export type MappingPart = { target: string; fields: MappingField[] };
 
@@ -43,6 +43,22 @@ export type MappingEntry = {
   identifiers?: MappingIdentifier[];
 };
 
+export type MappingPosition = {
+  coordinates: Record<string, string>;
+  context: Record<string, string>;
+  label: string;
+  detail: string;
+};
+
+export type MappingPositionView = { context: Record<string, string>; cursor: string };
+
+export type MappingPositions = {
+  views?: MappingPositionView[];
+  rows: MappingPosition[];
+  next: string | null;
+  complete: boolean;
+};
+
 export type MappingCheck = {
   record: string | null;
   form: StatementForm | null;
@@ -52,6 +68,12 @@ export type MappingCheck = {
 
 export type MappingEditorSource = {
   search: (query: string, signal: AbortSignal) => Promise<MappingEntry[]>;
+  positions: (
+    reference: string,
+    target: string,
+    cursor: string | null,
+    signal: AbortSignal,
+  ) => Promise<MappingPositions>;
   check: (input: { text: string; form: StatementForm | null }, signal: AbortSignal) => Promise<MappingCheck>;
 };
 

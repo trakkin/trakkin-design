@@ -7,6 +7,8 @@ import Search from "@lucide/svelte/icons/search";
 import X from "@lucide/svelte/icons/x";
 import { Button, Field, IconButton, Notice, Select, TextInput } from "@trakkin/svelte";
 import { predicate, scope } from "./form";
+import { orderedFields } from "./positions";
+import Positions from "./Positions.svelte";
 import type { MappingDiagnostic, MappingEntry, PredicateForm, SelectionForm } from "./types";
 
 type Props = {
@@ -31,7 +33,10 @@ const summary = $derived(scope(selection));
 const heading = $derived(entry?.title || selection.reference);
 const naming = $derived(custom || (!!selection.target && !part));
 const names = $derived([
-  ...new Set([...(part?.fields ?? []).map(({ name }) => name), ...selection.predicates.map((item) => item.name)]),
+  ...new Set([
+    ...orderedFields(part?.fields ?? []).map(({ name }) => name),
+    ...selection.predicates.map((item) => item.name),
+  ]),
 ]);
 
 function choosePart(value: string) {
@@ -190,133 +195,146 @@ function slice(start: string, end: string) {
               onValueChange={choosePart}
             /></Field
           >
-          <div class="space-y-2">
-            {#if naming}
-              <div class="grid items-end gap-2 sm:grid-cols-2">
-                <Field label="Part name">
-                  <TextInput
-                    bind:value={selection.target}
-                    class="font-mono"
-                    spellcheck={false}
-                  /></Field
-                >
-                <form
-                  class="control-group"
-                  onsubmit={addField}
-                >
-                  <TextInput
-                    bind:value={field}
-                    class="min-w-0 grow font-mono"
-                    aria-label="New field name"
-                    placeholder="Field name"
-                    spellcheck={false}
-                  />
-                  <IconButton
-                    type="submit"
-                    icon={Plus}
-                    label="Add field"
-                    disabled={!field.trim()}
-                  />
-                </form>
-              </div>
-            {/if}
-            {#if selection.target}
-              {#each names as name (name)}
-                {@const current = selection.predicates.find((item) => item.name === name)}
-                <div class="grid items-end gap-2 sm:grid-cols-[minmax(0,8rem)_minmax(0,9rem)_minmax(0,1fr)]">
-                  <Field label={name}>
-                    <Select
-                      ariaLabel={name + " match"}
-                      value={current?.kind ?? "any"}
-                      items={[
-                        { label: "Any", value: "any" },
-                        { label: "Is", value: "exact" },
-                        { label: "From \u2026 to", value: "range" },
-                        { label: "One of", value: "set" },
-                      ]}
-                      onValueChange={(kind) => setKind(name, kind)}
+          {#if part && !naming}
+            {#key selection.target}
+              <Positions
+                reference={selection.reference}
+                {part}
+                predicates={selection.predicates}
+                onselect={(predicates) => (selection.predicates = predicates)}
+              />
+            {/key}
+          {/if}
+          <details open={naming || !!(selection.start || selection.end || selection.weight)}>
+            <summary class="cursor-pointer text-label text-text-muted pointer-coarse:py-2">Edit by hand</summary>
+            <div class="mt-2 space-y-2">
+              {#if naming}
+                <div class="grid items-end gap-2 sm:grid-cols-2">
+                  <Field label="Part name">
+                    <TextInput
+                      bind:value={selection.target}
+                      class="font-mono"
+                      spellcheck={false}
                     /></Field
                   >
-                  {#if current?.kind === "exact"}
-                    <Field label="Value">
-                      <TextInput bind:value={current.value} /></Field
-                    >
-                  {:else if current?.kind === "range"}
-                    <div class="control-group">
-                      <Field
-                        label="From"
-                        class="min-w-0 grow"
-                      >
-                        <TextInput bind:value={current.lower} /></Field
-                      >
-                      <Field
-                        label="To"
-                        class="min-w-0 grow"
-                      >
-                        <TextInput
-                          bind:value={current.upper}
-                          placeholder="Onwards"
-                        /></Field
-                      >
-                    </div>
-                  {:else if current?.kind === "set"}
-                    <Field label="Values">
-                      <TextInput
-                        value={current.values.join(", ")}
-                        placeholder="1, 2, 5"
-                        oninput={(event) =>
-                          (current.values = event.currentTarget.value
-                            .split(",")
-                            .map((item) => item.trim())
-                            .filter(Boolean))}
+                  <form
+                    class="control-group"
+                    onsubmit={addField}
+                  >
+                    <TextInput
+                      bind:value={field}
+                      class="min-w-0 grow font-mono"
+                      aria-label="New field name"
+                      placeholder="Field name"
+                      spellcheck={false}
+                    />
+                    <IconButton
+                      type="submit"
+                      icon={Plus}
+                      label="Add field"
+                      disabled={!field.trim()}
+                    />
+                  </form>
+                </div>
+              {/if}
+              {#if selection.target}
+                {#each names as name (name)}
+                  {@const current = selection.predicates.find((item) => item.name === name)}
+                  <div class="grid items-end gap-2 sm:grid-cols-[minmax(0,8rem)_minmax(0,9rem)_minmax(0,1fr)]">
+                    <Field label={name}>
+                      <Select
+                        ariaLabel={name + " match"}
+                        value={current?.kind ?? "any"}
+                        items={[
+                          { label: "Any", value: "any" },
+                          { label: "Is", value: "exact" },
+                          { label: "From \u2026 to", value: "range" },
+                          { label: "One of", value: "set" },
+                        ]}
+                        onValueChange={(kind) => setKind(name, kind)}
                       /></Field
                     >
-                  {/if}
-                </div>
-              {/each}
-            {/if}
-            <div class="control-group flex-wrap">
-              <Button
-                size="xs"
-                variant={!selection.start && !selection.end ? "secondary" : "ghost"}
-                onclick={() => slice("", "")}>Whole</Button
-              >
-              <Button
-                size="xs"
-                variant={selection.start === "0" && selection.end === "1/2" ? "secondary" : "ghost"}
-                onclick={() => slice("0", "1/2")}>First half</Button
-              >
-              <Button
-                size="xs"
-                variant={selection.start === "1/2" && selection.end === "1" ? "secondary" : "ghost"}
-                onclick={() => slice("1/2", "1")}>Second half</Button
-              >
+                    {#if current?.kind === "exact"}
+                      <Field label="Value">
+                        <TextInput bind:value={current.value} /></Field
+                      >
+                    {:else if current?.kind === "range"}
+                      <div class="control-group">
+                        <Field
+                          label="From"
+                          class="min-w-0 grow"
+                        >
+                          <TextInput bind:value={current.lower} /></Field
+                        >
+                        <Field
+                          label="To"
+                          class="min-w-0 grow"
+                        >
+                          <TextInput
+                            bind:value={current.upper}
+                            placeholder="Onwards"
+                          /></Field
+                        >
+                      </div>
+                    {:else if current?.kind === "set"}
+                      <Field label="Values">
+                        <TextInput
+                          value={current.values.join(", ")}
+                          placeholder="1, 2, 5"
+                          oninput={(event) =>
+                            (current.values = event.currentTarget.value
+                              .split(",")
+                              .map((item) => item.trim())
+                              .filter(Boolean))}
+                        /></Field
+                      >
+                    {/if}
+                  </div>
+                {/each}
+              {/if}
+              <div class="control-group flex-wrap">
+                <Button
+                  size="xs"
+                  variant={!selection.start && !selection.end ? "secondary" : "ghost"}
+                  onclick={() => slice("", "")}>Whole</Button
+                >
+                <Button
+                  size="xs"
+                  variant={selection.start === "0" && selection.end === "1/2" ? "secondary" : "ghost"}
+                  onclick={() => slice("0", "1/2")}>First half</Button
+                >
+                <Button
+                  size="xs"
+                  variant={selection.start === "1/2" && selection.end === "1" ? "secondary" : "ghost"}
+                  onclick={() => slice("1/2", "1")}>Second half</Button
+                >
+              </div>
+              <div class="grid grid-cols-3 gap-2">
+                <Field label="Slice start">
+                  <TextInput
+                    placeholder="0"
+                    maxlength={79}
+                    bind:value={selection.start}
+                  /></Field
+                >
+                <Field label="Slice end">
+                  <TextInput
+                    placeholder="1"
+                    maxlength={79}
+                    bind:value={selection.end}
+                  /></Field
+                >
+                <Field label="Relative length">
+                  <TextInput
+                    placeholder="1"
+                    inputmode="numeric"
+                    maxlength={20}
+                    bind:value={selection.weight}
+                  /></Field
+                >
+              </div>
             </div>
-            <div class="grid grid-cols-3 gap-2">
-              <Field label="Slice start">
-                <TextInput
-                  placeholder="0"
-                  maxlength={79}
-                  bind:value={selection.start}
-                /></Field
-              >
-              <Field label="Slice end">
-                <TextInput
-                  placeholder="1"
-                  maxlength={79}
-                  bind:value={selection.end}
-                /></Field
-              >
-              <Field label="Relative length">
-                <TextInput
-                  placeholder="1"
-                  inputmode="numeric"
-                  maxlength={20}
-                  bind:value={selection.weight}
-                /></Field
-              >
-            </div>
-          </div>
+          </details>
         </div>
       {/if}
     </div>
