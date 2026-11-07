@@ -7,12 +7,12 @@ minimum_release_age = "3d"
 npm.package_manager = "pnpm"
 
 [tools]
-"aqua:evilmartians/lefthook" = "2.2.1"
+"aqua:evilmartians/lefthook" = "2.2.2"
 "aqua:pnpm/pnpm" = "12.8.1"
 "core:node" = "26.10.0"
-"npm:oxfmt" = "0.72.0"
-"npm:oxlint" = "1.87.0"
-"npm:oxlint-tsgolint" = "7.0.2004"
+"npm:oxfmt" = "0.75.0"
+"npm:oxlint" = "1.90.0"
+"npm:oxlint-tsgolint" = "7.0.2005"
 
 [tasks.check]
 description = "Run all project checks"
