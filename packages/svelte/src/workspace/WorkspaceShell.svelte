@@ -21,6 +21,8 @@ type Props = {
   navigation: readonly NavigationItem[];
   current?: string;
   onnavigate: (href: string) => void;
+  sidebarActions?: Snippet;
+  sidebarTools?: Snippet;
   sidebarFooter: Snippet;
   mobileActions?: Snippet;
   mobileFooter?: Snippet;
@@ -35,6 +37,8 @@ let {
   navigation,
   current,
   onnavigate,
+  sidebarActions,
+  sidebarTools,
   sidebarFooter,
   mobileActions,
   mobileFooter,
@@ -63,7 +67,9 @@ provideWorkspace({
     >
       <div class="flex min-h-(--control-height-md) shrink-0 items-center gap-3 px-1">
         <WorkspaceBrand {brand} />
+        {@render sidebarActions?.()}
       </div>
+      {@render sidebarTools?.()}
       <nav
         aria-label="Primary navigation"
         class="mt-4 min-h-0 flex-1 space-y-1 overflow-y-auto"
