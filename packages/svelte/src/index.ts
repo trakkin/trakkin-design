@@ -3,6 +3,7 @@ export * as AlertDialog from "./alert-dialog";
 export * from "./button";
 export { default as Checkbox } from "./Checkbox.svelte";
 export * from "./chip";
+export { default as DateRangePicker, type DateRange } from "./DateRangePicker.svelte";
 export * as Dialog from "./dialog";
 export { default as Disclosure } from "./Disclosure.svelte";
 export * as DropdownMenu from "./dropdown-menu";
