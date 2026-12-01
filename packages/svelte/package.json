@@ -24,6 +24,6 @@
   "peerDependencies": {
     "@trakkin/tokens": "*",
     "svelte": "^5.57.1",
-    "tailwindcss": "^4.3.4"
+    "tailwindcss": "^4.3.5"
   }
 }
