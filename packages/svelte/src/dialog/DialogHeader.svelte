@@ -1,8 +1,11 @@
 <script lang="ts">
+import Maximize2 from "@lucide/svelte/icons/maximize-2";
+import Minimize2 from "@lucide/svelte/icons/minimize-2";
 import X from "@lucide/svelte/icons/x";
 import { Dialog } from "bits-ui";
 import type { Snippet } from "svelte";
 import IconButton from "../button/IconButton.svelte";
+import { hasDialogExpansion, useDialogExpansion } from "./context";
 
 type Props = {
   title: string;
@@ -14,6 +17,8 @@ type Props = {
 };
 
 let { title, closeLabel, onclose, disabled, description, actions }: Props = $props();
+
+const expansion = hasDialogExpansion() ? useDialogExpansion() : undefined;
 </script>
 
 <header
@@ -32,6 +37,14 @@ let { title, closeLabel, onclose, disabled, description, actions }: Props = $pro
   </div>
   <div class="control-group shrink-0">
     {@render actions?.()}
+    {#if expansion?.available}
+      <IconButton
+        size="sm"
+        label={expansion.expanded ? "Collapse" : "Expand"}
+        onclick={expansion.toggle}
+        icon={expansion.expanded ? Minimize2 : Maximize2}
+      />
+    {/if}
     <IconButton
       size="sm"
       {disabled}

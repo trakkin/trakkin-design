@@ -1,6 +1,7 @@
 <script lang="ts">
 import ArrowLeftRight from "@lucide/svelte/icons/arrow-left-right";
 import { AlertDialog, Dialog, Field, IconButton, Notice, Spinner, Tabs, Textarea, TextInput } from "@trakkin/svelte";
+import { preference } from "@trakkin/svelte/preferences";
 import { untrack, type Snippet } from "svelte";
 import { provideEditorSource } from "./context";
 import { complete, emptyForm, relations } from "./form";
@@ -11,6 +12,7 @@ import type { MappingCheck, MappingDraft, MappingEditorSource, Operator, Stateme
 type Props = {
   open: boolean;
   title: string;
+  base: string;
   source: MappingEditorSource;
   draft: MappingDraft;
   multiple?: boolean;
@@ -23,6 +25,7 @@ type Props = {
 let {
   open = $bindable(),
   title,
+  base,
   source,
   draft,
   multiple = false,
@@ -31,6 +34,15 @@ let {
   actions: extra,
   footer,
 }: Props = $props();
+
+const expansion = $derived(
+  preference({
+    storage: "localStorage",
+    base,
+    name: "mapping-editor-expanded",
+    valid: (value) => typeof value === "boolean",
+  }),
+);
 
 let mode = $state<"guided" | "dsl">("guided");
 let text = $state("");
@@ -43,6 +55,7 @@ let problem = $state("");
 let switching = $state("");
 let conversion = $state<AbortController>();
 let discarding = $state(false);
+let expanded = $state(false);
 let initial = $state("");
 const guided = $derived(mode === "guided");
 const pending = $derived(!!conversion);
@@ -79,8 +92,13 @@ $effect(() => {
   if (!open) return;
   untrack(() => {
     rationale = "";
+    expanded = expansion.read() ?? false;
     initial = snapshot;
   });
+});
+
+$effect(() => {
+  if (open) expansion.write(expanded);
 });
 
 $effect(() => {
@@ -161,6 +179,8 @@ function close() {
 <Dialog.Root bind:open={() => open, (next) => (next ? (open = true) : close())}>
   <Dialog.Content
     size="wide"
+    expandable
+    bind:expanded
     interactOutsideBehavior="ignore"
     escapeKeydownBehavior={busy ? "ignore" : "close"}
   >

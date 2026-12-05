@@ -70,12 +70,26 @@
     position: relative;
     background: var(--workspace-background);
     box-shadow: var(--workspace-shadow);
+    transform-origin: 0 0;
+    transition:
+      scale var(--motion-entrance) var(--tk-kinetic),
+      filter var(--motion-entrance) var(--tk-kinetic);
+  }
+
+  :root:has([data-dialog-sheet][data-state="open"]) .app-workspace {
+    scale: 0.985;
+    filter: brightness(0.75);
   }
 
   .dot-field {
     background: radial-gradient(circle, currentColor 1px, transparent 1.2px) center / 10px 10px;
     mask-image: radial-gradient(ellipse at center, black, transparent 72%);
   }
+}
+
+::view-transition-group(dialog) {
+  animation-duration: var(--motion-entrance);
+  animation-timing-function: var(--tk-kinetic);
 }
 
 @media (prefers-reduced-motion: reduce) {
