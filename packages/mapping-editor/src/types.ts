@@ -38,6 +38,7 @@ export type MappingEntry = {
   reference: string;
   title: string;
   detail: string;
+  image: string | null;
   link: string | null;
   parts: MappingPart[];
   identifiers?: MappingIdentifier[];

@@ -1,5 +1,5 @@
 <script lang="ts">
-import { Dialog, LoadingState, Notice, Select, TextInput } from "@trakkin/svelte";
+import { Dialog, LoadingState, MediaArtwork, Notice, Select, TextInput } from "@trakkin/svelte";
 import { useEditorSource } from "./context";
 import { pastedReference } from "./reference";
 import type { MappingEntry } from "./types";
@@ -21,7 +21,7 @@ const pasted = $derived(pastedReference(query));
 const term = $derived(pasted ?? query.trim());
 const choices = $derived(
   pasted && !entries.some((item) => item.reference === pasted)
-    ? [...entries, { reference: pasted, title: "", detail: "", link: null, parts: [] }]
+    ? [...entries, { reference: pasted, title: "", detail: "", image: null, link: null, parts: [] }]
     : entries,
 );
 
@@ -138,9 +138,16 @@ function keys(event: KeyboardEvent) {
               tabindex="-1"
               role="option"
               aria-selected={index === active}
-              class="interactive-row min-w-0 flex-1 rounded-control px-2 py-1.5 text-left aria-selected:bg-surface-selected"
+              class="interactive-row flex min-w-0 flex-1 items-center gap-2 rounded-control px-2 py-1.5 text-left aria-selected:bg-surface-selected"
               onclick={() => pick(entry)}
             >
+              {#if entry.image}
+                <MediaArtwork
+                  frame="thumbnail"
+                  class="w-(--thumbnail-width) shrink-0"
+                  images={[{ src: entry.image, fit: "cover" }]}
+                />
+              {/if}
               <span class="min-w-0 wrap-anywhere"
                 ><strong>{entry.title || (entry.detail ? "Untitled" : "Use reference")}</strong><span
                   class="block text-meta text-text-muted">{entry.detail}</span

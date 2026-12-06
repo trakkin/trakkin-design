@@ -5,7 +5,7 @@ import Plus from "@lucide/svelte/icons/plus";
 import Replace from "@lucide/svelte/icons/replace";
 import Search from "@lucide/svelte/icons/search";
 import X from "@lucide/svelte/icons/x";
-import { Button, Field, IconButton, Notice, Select, TextInput } from "@trakkin/svelte";
+import { Button, Field, IconButton, MediaArtwork, Notice, Select, TextInput } from "@trakkin/svelte";
 import { predicate, scope } from "./form";
 import { orderedFields } from "./positions";
 import Positions from "./Positions.svelte";
@@ -93,69 +93,78 @@ function slice(start: string, end: string) {
     </div>
   {:else}
     <div class="overflow-hidden rounded-panel border border-border-strong bg-surface-workspace/60">
-      <div class="min-w-0 p-2.5">
-        <div class="flex min-w-0 items-center gap-2">
-          {#if entry?.link}
-            <a
-              class="min-w-0 grow truncate font-medium hover:text-accent"
-              href={entry.link}
-              title={heading}
-              target="_blank"
-              rel="noopener noreferrer">{heading}</a
+      <div class="flex min-w-0">
+        <div class="min-h-18 w-12 shrink-0 border-r border-border-subtle">
+          <MediaArtwork
+            class="size-full"
+            frame="bleed"
+            images={entry?.image ? [{ src: entry.image, fit: "cover" }] : []}
+          />
+        </div>
+        <div class="min-w-0 grow p-2.5">
+          <div class="flex min-w-0 items-center gap-2">
+            {#if entry?.link}
+              <a
+                class="min-w-0 grow truncate font-medium hover:text-accent"
+                href={entry.link}
+                title={heading}
+                target="_blank"
+                rel="noopener noreferrer">{heading}</a
+              >
+            {:else}
+              <strong
+                class="min-w-0 grow truncate font-medium"
+                title={heading}>{heading}</strong
+              >
+            {/if}
+            <div class="control-group -my-0.5 shrink-0">
+              {#if onmoveup || onmovedown}
+                <IconButton
+                  size="xs"
+                  icon={ChevronUp}
+                  label="Move up"
+                  disabled={!onmoveup}
+                  onclick={onmoveup}
+                />
+                <IconButton
+                  size="xs"
+                  icon={ChevronDown}
+                  label="Move down"
+                  disabled={!onmovedown}
+                  onclick={onmovedown}
+                />
+              {/if}
+              <IconButton
+                size="xs"
+                icon={Replace}
+                label="Change entry"
+                onclick={onchoose}
+              />
+              {#if onremove}
+                <IconButton
+                  size="xs"
+                  icon={X}
+                  label="Remove entry"
+                  onclick={onremove}
+                />
+              {/if}
+            </div>
+          </div>
+          {#if entry?.detail}
+            <p
+              class="truncate text-meta text-text-muted"
+              title={entry.detail}
             >
-          {:else}
-            <strong
-              class="min-w-0 grow truncate font-medium"
-              title={heading}>{heading}</strong
+              {entry.detail}
+            </p>
+          {/if}
+          {#if entry?.title}
+            <code
+              class="block truncate text-meta text-text-muted"
+              title={selection.reference}>{selection.reference}</code
             >
           {/if}
-          <div class="control-group -my-0.5 shrink-0">
-            {#if onmoveup || onmovedown}
-              <IconButton
-                size="xs"
-                icon={ChevronUp}
-                label="Move up"
-                disabled={!onmoveup}
-                onclick={onmoveup}
-              />
-              <IconButton
-                size="xs"
-                icon={ChevronDown}
-                label="Move down"
-                disabled={!onmovedown}
-                onclick={onmovedown}
-              />
-            {/if}
-            <IconButton
-              size="xs"
-              icon={Replace}
-              label="Change entry"
-              onclick={onchoose}
-            />
-            {#if onremove}
-              <IconButton
-                size="xs"
-                icon={X}
-                label="Remove entry"
-                onclick={onremove}
-              />
-            {/if}
-          </div>
         </div>
-        {#if entry?.detail}
-          <p
-            class="truncate text-meta text-text-muted"
-            title={entry.detail}
-          >
-            {entry.detail}
-          </p>
-        {/if}
-        {#if entry?.title}
-          <code
-            class="block truncate text-meta text-text-muted"
-            title={selection.reference}>{selection.reference}</code
-          >
-        {/if}
       </div>
       <button
         type="button"
