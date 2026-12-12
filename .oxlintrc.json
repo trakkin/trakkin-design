@@ -38,7 +38,7 @@
       }
     },
     {
-      "files": ["**/tests/**/*.ts"],
+      "files": ["packages/*/tools/**/*.ts", "**/tests/**/*.ts"],
       "env": {
         "node": true
       }

@@ -9,7 +9,19 @@
   "files": [
     "assets"
   ],
+  "type": "module",
   "exports": {
-    "./*.svg": "./assets/*.svg"
+    "./*.svg": "./assets/*.svg",
+    "./*.png": "./assets/*.png"
+  },
+  "scripts": {
+    "generate": "node --import tsx tools/generate.ts"
+  },
+  "devDependencies": {
+    "@trakkin/tokens": "workspace:*",
+    "@xmldom/xmldom": "0.9.12",
+    "postcss": "8.5.34",
+    "sharp": "0.35.6",
+    "tsx": "4.23.15"
   }
 }

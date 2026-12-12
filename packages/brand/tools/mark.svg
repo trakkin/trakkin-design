@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg"
+     xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+     width="214" height="282" viewBox="0 0 214 282">
+  <title>Trakkin double K</title>
+  <desc>The mark inherits its color. Keep the paths and the crossover inside the mark group.</desc>
+  <defs>
+    <clipPath id="over" clipPathUnits="userSpaceOnUse">
+      <path d="M -100 -100 H 55.84006932 V 140.76 H 111.43993068 V -100 H 315 V 380 H -100 Z"/>
+    </clipPath>
+    <clipPath id="under" clipPathUnits="userSpaceOnUse">
+      <path d="M -100 -100 H 315 V 398.08496101 L -100 -16.91503899 Z M -100 61.71503899 L 315 476.71503899 V 585 H -100 Z"/>
+    </clipPath>
+  </defs>
+  <g id="mark" inkscape:label="Double K" fill="none" stroke="currentColor"
+     stroke-linecap="round" stroke-linejoin="round" stroke-width="36.72">
+    <path id="left-k" inkscape:label="First K" clip-path="url(#over)"
+          d="M18.36 18.36V263.16M129.88 29.24L18.36 140.76L129.88 252.28"/>
+    <path id="right-k" inkscape:label="Second K" clip-path="url(#under)"
+          d="M83.64 18.36V263.16M195.16 29.24L83.64 140.76L195.16 252.28"/>
+    <path id="bridge" inkscape:label="Crossover" d="M51 173.4L125.8 248.2"/>
+  </g>
+</svg>

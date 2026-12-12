@@ -28,6 +28,10 @@ run = "oxlint --fix ."
 [tasks.format]
 run = "oxfmt ."
 
+[tasks.generate]
+description = "Generate the brand assets"
+run = "pnpm generate"
+
 [tasks.setup]
 description = "Install project dependencies and Git hooks"
 depends = ["setup:hooks"]
@@ -38,7 +42,7 @@ description = "Install Git hooks"
 run = "lefthook install"
 
 [tasks.test]
-description = "Run the component tests and build a Svelte consumer"
+description = "Verify the brand assets and build a Svelte consumer"
 run = "pnpm test"
 
 [tasks.update]

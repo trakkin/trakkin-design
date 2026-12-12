@@ -12,3 +12,6 @@ mise.local.lock
 node_modules/
 .pnpm-store/
 *.tsbuildinfo
+
+*.svg~
+*.svg.*.svg
