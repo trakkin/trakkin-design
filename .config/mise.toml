@@ -32,6 +32,10 @@ run = "oxfmt ."
 description = "Generate the brand assets"
 run = "pnpm generate"
 
+[tasks.preview]
+description = "Render the logo sheet without changing the assets"
+run = "pnpm generate --preview"
+
 [tasks.setup]
 description = "Install project dependencies and Git hooks"
 depends = ["setup:hooks"]

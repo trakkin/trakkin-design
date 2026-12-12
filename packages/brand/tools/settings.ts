@@ -33,4 +33,7 @@ export const styles: Style[] = [
 
 export const markWidth = 214;
 export const markHeight = 282;
+export const canvas = 1024;
 export const tile = { size: 388, radius: 92, x: 102.2, y: 55.32 };
+export const mobile = { standard: 628, maskable: 562 };
+export const faviconSizes = [16, 24, 32, 48, 64];

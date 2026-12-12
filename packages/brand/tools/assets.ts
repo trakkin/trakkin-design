@@ -1,6 +1,7 @@
 import sharp from "sharp";
 import { icon, symbol } from "./artwork";
 import { markHeight, markWidth, styles, tile, type Style } from "./settings";
+import { designSheet } from "./sheet";
 import { readMaster, svg } from "./svg";
 
 export type Files = Record<string, Buffer>;
@@ -25,6 +26,11 @@ function png(source: string, width: number) {
     .resize(width)
     .png()
     .toBuffer();
+}
+
+export function preview(master = readMaster(), variants = styles) {
+  validate(variants);
+  return designSheet(master, variants);
 }
 
 export async function buildAssets(master = readMaster(), variants = styles) {

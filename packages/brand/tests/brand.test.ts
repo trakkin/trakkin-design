@@ -3,18 +3,27 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { buildAssets } from "../tools/assets";
+import { buildAssets, preview } from "../tools/assets";
 import { styles } from "../tools/settings";
 import { readMaster } from "../tools/svg";
 
-test("bad references, duplicate IDs and invalid styles fail before rendering", async () => {
+test("the sheet links to one master", () => {
+  const sheet = preview();
+  assert.equal(sheet.match(/id="logo-sheet-mark"/g)?.length, 1);
+  assert.match(sheet, /xlink:href="#logo-sheet-mark"/);
+  assert.match(sheet, /<defs><g [^>]*id="logo-sheet-mark"/);
+  assert.doesNotMatch(sheet, /<text|@font-face/);
+});
+
+test("bad references, duplicate IDs and invalid styles fail before rendering", () => {
   const master = readMaster();
-  const build = (from: string, to: string) => buildAssets({ ...master, mark: master.mark.replace(from, to) });
-  await assert.rejects(build("url(#over)", "url(#missing)"), /Unknown SVG/);
-  await assert.rejects(buildAssets({ ...master, mark: master.mark + master.mark }), /Duplicate SVG/);
-  await assert.rejects(build("url(#over)", "url(https://example.invalid/clip)"), /local SVG reference/);
-  await assert.rejects(buildAssets(master, [styles[0], styles[0]]), /distinct style names/);
-  await assert.rejects(buildAssets(master, [{ ...styles[0], name: "../other" }]), /Invalid style/);
+  assert.throws(() => preview({ ...master, mark: master.mark.replace("url(#over)", "url(#missing)") }), /Unknown SVG/);
+  assert.throws(() => preview({ ...master, mark: master.mark + master.mark }), /Duplicate SVG/);
+  const clip = (reference: string) => preview({ ...master, mark: master.mark.replace("url(#over)", reference) });
+  assert.match(clip("url( '#over' )"), /url\(#logo-sheet-over\)/);
+  assert.throws(() => clip("url(https://example.invalid/clip)"), /local SVG reference/);
+  assert.throws(() => preview(master, [styles[0], styles[0]]), /distinct style names/);
+  assert.throws(() => preview(master, [{ ...styles[0], name: "../other" }]), /Invalid style/);
 });
 
 test("master edits propagate to all drawings without lettering or fonts", async () => {
