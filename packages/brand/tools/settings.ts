@@ -23,12 +23,14 @@ export const palette = {
   lime: color("lime"),
   graphite: color("graphite"),
   ink: color("ink"),
+  black: "#000000",
   white: "#FFFFFF",
 };
 
 export const styles: Style[] = [
   { name: "Main", foreground: palette.lime, accent: palette.white, background: palette.graphite },
   { name: "Alternate", foreground: palette.ink, background: palette.lime },
+  { name: "Monochrome", foreground: palette.black, background: palette.white },
 ];
 
 export const markWidth = 214;
