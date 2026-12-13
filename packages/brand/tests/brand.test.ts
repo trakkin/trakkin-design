@@ -1,5 +1,14 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative, sep } from "node:path";
 import { test, type TestContext } from "node:test";
@@ -25,6 +34,21 @@ test("the editable preview links to one master and does not write a kit", async 
   assert.match(sheet, /<defs><g [^>]*id="logo-sheet-mark"/);
   assert.doesNotMatch(sheet, /<text|@font-face/);
   assert.deepEqual(readdirSync(out), ["preview.svg"]);
+});
+
+test("previews can replace their own output but not another drawing or a symlink", async (t) => {
+  const out = output(t);
+  const path = await generate({ out, preview: true });
+  assert.equal(await generate({ out, preview: true }), path);
+  writeFileSync(path, "my drawing");
+  await assert.rejects(generate({ out, preview: true }), /unmanaged preview/);
+  assert.equal(readFileSync(path, "utf8"), "my drawing");
+  const target = join(out, "original.svg");
+  writeFileSync(target, "keep");
+  rmSync(path);
+  symlinkSync(target, path);
+  await assert.rejects(generate({ out, preview: true }), /symlink/);
+  assert.equal(readFileSync(target, "utf8"), "keep");
 });
 
 test("bad references, duplicate IDs and invalid styles fail before rendering", () => {
@@ -143,3 +167,29 @@ async function checkIcns(file: Buffer) {
     ic14: 512,
   });
 }
+
+test("regeneration preserves extra files in an existing kit", async (t) => {
+  const out = output(t);
+  const archive = await generate({ out });
+  const previous = readFileSync(archive);
+  const extra = join(out, "trakkin-assets/main/notes.txt");
+  writeFileSync(extra, "keep");
+  await assert.rejects(generate({ out }), /unexpected file/);
+  assert.equal(readFileSync(extra, "utf8"), "keep");
+  assert.ok(readFileSync(archive).equals(previous));
+  assert.ok(!readdirSync(out).some((name) => name.startsWith(".trakkin-") && name !== ".trakkin-generated"));
+});
+
+test("generation never replaces an unmanaged export", async (t) => {
+  const out = output(t);
+  const directory = join(out, "trakkin-assets");
+  mkdirSync(directory);
+  const sentinel = join(directory, "keep.txt");
+  writeFileSync(sentinel, "keep");
+  await assert.rejects(generate({ out }), /unmanaged/);
+  assert.equal(readFileSync(sentinel, "utf8"), "keep");
+  assert.ok(!existsSync(join(out, "trakkin-assets.zip")));
+  writeFileSync(join(out, ".trakkin-generated"), "not a marker");
+  await assert.rejects(generate({ out }), /unmanaged/);
+  assert.equal(readFileSync(sentinel, "utf8"), "keep");
+});
