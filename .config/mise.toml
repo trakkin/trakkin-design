@@ -29,11 +29,11 @@ run = "oxlint --fix ."
 run = "oxfmt ."
 
 [tasks.generate]
-description = "Generate the brand assets"
+description = "Generate the brand kit and importable assets"
 run = "pnpm generate"
 
 [tasks.preview]
-description = "Render the logo sheet without changing the assets"
+description = "Render the editable logo sheet without rebuilding the kit"
 run = "pnpm generate --preview"
 
 [tasks.setup]

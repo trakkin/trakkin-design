@@ -1,18 +1,30 @@
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
+import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join, relative, sep } from "node:path";
-import { test } from "node:test";
+import { test, type TestContext } from "node:test";
 import { fileURLToPath } from "node:url";
-import { buildAssets, preview } from "../tools/assets";
-import { styles } from "../tools/settings";
+import { unzipSync } from "fflate";
+import sharp from "sharp";
+import { generate } from "../tools/generate";
+import { buildKit, preview } from "../tools/kit";
+import { faviconSizes, styles } from "../tools/settings";
 import { readMaster } from "../tools/svg";
 
-test("the sheet links to one master", () => {
-  const sheet = preview();
+function output(t: TestContext) {
+  const out = mkdtempSync(join(tmpdir(), "brand kit-"));
+  t.after(() => rmSync(out, { recursive: true, force: true }));
+  return out;
+}
+
+test("the editable preview links to one master and does not write a kit", async (t) => {
+  const out = output(t);
+  const sheet = readFileSync(await generate({ out, preview: true }), "utf8");
   assert.equal(sheet.match(/id="logo-sheet-mark"/g)?.length, 1);
   assert.match(sheet, /xlink:href="#logo-sheet-mark"/);
   assert.match(sheet, /<defs><g [^>]*id="logo-sheet-mark"/);
   assert.doesNotMatch(sheet, /<text|@font-face/);
+  assert.deepEqual(readdirSync(out), ["preview.svg"]);
 });
 
 test("bad references, duplicate IDs and invalid styles fail before rendering", () => {
@@ -30,7 +42,8 @@ test("master edits propagate to all drawings without lettering or fonts", async 
   const source = readFileSync(new URL("../tools/mark.svg", import.meta.url), "utf8");
   const master = readMaster(source.replace('id="left-k"', 'id="left-k" transform="translate(1 0)"'));
   const variants = styles.map((style) => ({ ...style, foreground: "#6C40DC" }));
-  for (const [name, data] of Object.entries(await buildAssets(master, variants))) {
+  const { kit } = await buildKit(master, variants);
+  for (const [name, data] of Object.entries(kit)) {
     if (!name.endsWith(".svg")) continue;
     const svg = data.toString();
     assert.equal(svg.match(/transform="translate\(1 0\)"/g)?.length, 1, name);
@@ -40,7 +53,7 @@ test("master edits propagate to all drawings without lettering or fonts", async 
 });
 
 test("the importable brand files are in sync with the master and palette", async () => {
-  const assets = await buildAssets();
+  const { assets } = await buildKit();
   const root = fileURLToPath(new URL("../assets/", import.meta.url));
   const paths = readdirSync(root, { recursive: true, withFileTypes: true })
     .filter((entry) => entry.isFile())
@@ -51,3 +64,82 @@ test("the importable brand files are in sync with the master and palette", async
     assert.ok(shipped.equals(data), `Run pnpm generate to refresh ${name}`);
   }
 });
+
+test("the kit contains complete, reproducible archives and platform icon sizes", async (t) => {
+  const out = output(t);
+  const archive = readFileSync(await generate({ out }));
+  const files = unzipSync(archive);
+  for (const path of Object.keys(files)) {
+    assert.equal(path, path.toLowerCase());
+  }
+  const directory = join(out, "trakkin-assets");
+  const paths = readdirSync(directory, { recursive: true, withFileTypes: true }).filter((file) => file.isFile());
+  assert.equal(paths.length, Object.keys(files).length);
+  for (const [path, bytes] of Object.entries(files)) assert.ok(readFileSync(join(out, path)).equals(bytes), path);
+  for (const { name } of styles) {
+    const style = join(directory, name.toLowerCase());
+    assert.deepEqual(readdirSync(join(style, "favicon")).sort(), [
+      ...[16, 24, 32, 48, 64].map((size) => `favicon-${size}.png`),
+      "favicon.ico",
+      "favicon.svg",
+    ]);
+    for (const size of faviconSizes) {
+      const info = await sharp(join(style, `favicon/favicon-${size}.png`)).metadata();
+      assert.deepEqual([info.width, info.height], [size, size]);
+    }
+    const mobile = await sharp(join(style, "mobile/maskable-512.png")).metadata();
+    assert.deepEqual([mobile.width, mobile.height, mobile.hasAlpha], [512, 512, false]);
+    const desktop = join(style, `desktop/trakkin-${name.toLowerCase()}-desktop`);
+    await checkIco(readFileSync(`${desktop}.ico`), [16, 24, 32, 48, 64, 128, 256]);
+    await checkIco(readFileSync(join(style, "favicon/favicon.ico")), faviconSizes);
+    await checkIcns(readFileSync(`${desktop}.icns`));
+  }
+  assert.ok(archive.equals(readFileSync(await generate({ out }))));
+});
+
+async function checkIco(file: Buffer, sizes: number[]) {
+  assert.equal(file.readUInt16LE(2), 1);
+  assert.equal(file.readUInt16LE(4), sizes.length);
+  let offset = 6 + 16 * sizes.length;
+  for (const [index, size] of sizes.entries()) {
+    const entry = 6 + 16 * index;
+    assert.equal(file[entry] || 256, size);
+    assert.equal(file[entry + 1] || 256, size);
+    assert.equal(file.readUInt32LE(entry + 12), offset);
+    const end = offset + file.readUInt32LE(entry + 8);
+    const frame = await sharp(file.subarray(offset, end)).metadata();
+    assert.deepEqual([frame.format, frame.width, frame.height], ["png", size, size]);
+    offset = end;
+  }
+  assert.equal(offset, file.length);
+}
+
+async function checkIcns(file: Buffer) {
+  assert.equal(file.toString("ascii", 0, 4), "icns");
+  assert.equal(file.readUInt32BE(4), file.length);
+  const sizes = new Map<string, number>();
+  let offset = 8;
+  while (offset < file.length) {
+    const tag = file.toString("ascii", offset, offset + 4);
+    const end = offset + file.readUInt32BE(offset + 4);
+    assert.ok(!sizes.has(tag) && end > offset + 8 && end <= file.length, tag);
+    const frame = await sharp(file.subarray(offset + 8, end)).metadata();
+    assert.equal(frame.format, "png");
+    assert.equal(frame.width, frame.height);
+    sizes.set(tag, frame.width);
+    offset = end;
+  }
+  assert.deepEqual(Object.fromEntries(sizes), {
+    icp4: 16,
+    icp5: 32,
+    icp6: 64,
+    ic07: 128,
+    ic08: 256,
+    ic09: 512,
+    ic10: 1024,
+    ic11: 32,
+    ic12: 64,
+    ic13: 256,
+    ic14: 512,
+  });
+}
