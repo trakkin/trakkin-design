@@ -13,18 +13,18 @@
     "test": "node --import tsx --test \"packages/*/tests/*.test.ts\" \"tests/*.test.ts\""
   },
   "devDependencies": {
-    "@sveltejs/vite-plugin-svelte": "7.3.1",
+    "@sveltejs/vite-plugin-svelte": "7.3.3",
     "@tailwindcss/vite": "4.3.5",
     "@trakkin/brand": "workspace:*",
     "@trakkin/mapping-editor": "workspace:*",
     "@trakkin/svelte": "workspace:*",
     "@trakkin/tokens": "workspace:*",
-    "@types/node": "26.6.11",
-    "svelte": "5.57.1",
-    "svelte-check": "4.7.6",
+    "@types/node": "26.6.12",
+    "svelte": "5.63.0",
+    "svelte-check": "4.8.1",
     "tailwindcss": "4.3.5",
-    "tsx": "4.23.15",
-    "typescript": "5.9.3",
-    "vite": "8.3.3"
+    "tsx": "4.23.16",
+    "typescript": "6.0.3",
+    "vite": "8.4.4"
   }
 }

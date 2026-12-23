@@ -260,8 +260,8 @@ function keys(event: KeyboardEvent) {
         />
       {/if}
       {#each applied as condition (fieldId(condition.field))}
-        {@const name = editor.filterLabel(condition, fields ?? [])}
-        {@const Icon = editor.icon?.(condition.field.group) ?? Tags}
+        {const name = $derived(editor.filterLabel(condition, fields ?? []))}
+        {const Icon = $derived(editor.icon?.(condition.field.group) ?? Tags)}
         <Chip
           class="max-w-full gap-0! pr-0!"
           tone="accent"
@@ -290,9 +290,9 @@ function keys(event: KeyboardEvent) {
           />
         </Chip>
       {/each}
-      {#if filters === null}<span class="shrink-0 text-meta text-text-muted"
-          >{fields ? "Unavailable filter" : "Filters"}</span
-        >{/if}
+      {#if filters === null}<span class="shrink-0 text-meta text-text-muted">
+          {fields ? "Unavailable filter" : "Filters"}
+        </span>{/if}
       <div
         class={[
           "flex min-h-[calc(var(--control-height-md)-6px)] min-w-0 max-w-full grow shrink-0 items-center gap-1.5",
@@ -312,8 +312,10 @@ function keys(event: KeyboardEvent) {
           />
           <span
             class="max-w-[45%] truncate font-medium text-accent"
-            title={prefix}>{prefix}</span
+            title={prefix}
           >
+            {prefix}
+          </span>
         {/if}
         <input
           bind:this={input}
@@ -395,9 +397,9 @@ function keys(event: KeyboardEvent) {
       <div class="flex items-center gap-2 truncate px-2 py-1.5 text-meta text-text-muted">
         {#if !step}
           Filter by
-          <span class="ml-auto"
-            >Type <kbd class="rounded-sm border border-border-subtle px-1 font-mono">/</kbd> to find a field</span
-          >
+          <span class="ml-auto">
+            Type <kbd class="rounded-sm border border-border-subtle px-1 font-mono">/</kbd> to find a field
+          </span>
         {:else if step.kind === "fields"}{step.group || editor.flat ? "Choose a field" : "Choose a group"}
         {:else if editor.flat}{step.field.label}{:else}{groupLabel(step.field.group)} &gt; {step.field.label}{/if}
       </div>

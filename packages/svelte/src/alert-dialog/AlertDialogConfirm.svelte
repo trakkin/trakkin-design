@@ -45,9 +45,9 @@ const locked = $derived(busy && !allowCloseWhileBusy);
   {#snippet header()}
     <AlertDialog.Title class="text-heading font-semibold wrap-anywhere">{title}</AlertDialog.Title>
   {/snippet}
-  <AlertDialog.Description class="space-y-3 text-label leading-5 wrap-anywhere text-text-secondary"
-    >{@render children()}</AlertDialog.Description
-  >
+  <AlertDialog.Description class="space-y-3 text-label leading-5 wrap-anywhere text-text-secondary">
+    {@render children()}
+  </AlertDialog.Description>
   {@render details?.()}
   {#if error}<Notice>{error}</Notice>{/if}
   {#snippet footer()}

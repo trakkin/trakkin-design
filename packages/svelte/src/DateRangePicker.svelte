@@ -79,9 +79,9 @@ function apply() {
       class="shrink-0"
       aria-hidden="true"
     />
-    <span class="min-w-0 flex-1 truncate text-left"
-      ><span class="sm:hidden">{compactSummary}</span><span class="hidden sm:inline">{summary}</span></span
-    >
+    <span class="min-w-0 flex-1 truncate text-left">
+      <span class="sm:hidden">{compactSummary}</span><span class="hidden sm:inline">{summary}</span>
+    </span>
     <ChevronsUpDown
       size={14}
       class="shrink-0 text-text-muted max-sm:hidden"
@@ -111,25 +111,27 @@ function apply() {
             <Button
               size="xs"
               class="flex-1"
-              onclick={() => preset(option.days)}>{option.label}</Button
+              onclick={() => preset(option.days)}
             >
+              {option.label}
+            </Button>
           {/each}
         </div>
         <div
           class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 rounded-control border border-border-subtle bg-surface-panel px-2.5 py-2 text-center text-meta"
           aria-live="polite"
         >
-          <span class={draft.start ? "text-text-primary" : "text-text-muted"}
-            >{draft.start ? dates.format(draft.start.toDate(zone)) : "Start date"}</span
-          >
+          <span class={draft.start ? "text-text-primary" : "text-text-muted"}>
+            {draft.start ? dates.format(draft.start.toDate(zone)) : "Start date"}
+          </span>
           <ArrowRight
             size={13}
             class="text-text-muted"
             aria-hidden="true"
           />
-          <span class={draft.end ? "text-text-primary" : "text-text-muted"}
-            >{draft.end ? dates.format(draft.end.toDate(zone)) : "End date"}</span
-          >
+          <span class={draft.end ? "text-text-primary" : "text-text-muted"}>
+            {draft.end ? dates.format(draft.end.toDate(zone)) : "End date"}
+          </span>
         </div>
         <RangeCalendar.Root
           bind:value={draft}
@@ -148,8 +150,10 @@ function apply() {
                     aria-label="Previous month"
                     title="Previous month"
                     data-size="sm"
-                    class={navigation}><ChevronLeft aria-hidden="true" /></button
-                  >{/snippet}
+                    class={navigation}
+                  >
+                    <ChevronLeft aria-hidden="true" />
+                  </button>{/snippet}
               </RangeCalendar.PrevButton>
               <RangeCalendar.Heading class="font-semibold text-text-primary" />
               <RangeCalendar.NextButton>
@@ -158,17 +162,19 @@ function apply() {
                     aria-label="Next month"
                     title="Next month"
                     data-size="sm"
-                    class={navigation}><ChevronRight aria-hidden="true" /></button
-                  >{/snippet}
+                    class={navigation}
+                  >
+                    <ChevronRight aria-hidden="true" />
+                  </button>{/snippet}
               </RangeCalendar.NextButton>
             </RangeCalendar.Header>
             {#each months as displayed (displayed.value.toString())}
               <RangeCalendar.Grid class="w-full table-fixed text-center tabular-nums">
                 <RangeCalendar.GridHead>
                   <RangeCalendar.GridRow>
-                    {#each weekdays as day}<RangeCalendar.HeadCell class="h-6 text-meta font-medium text-text-muted"
-                        >{day}</RangeCalendar.HeadCell
-                      >{/each}
+                    {#each weekdays as day}<RangeCalendar.HeadCell class="h-6 text-meta font-medium text-text-muted">
+                        {day}
+                      </RangeCalendar.HeadCell>{/each}
                   </RangeCalendar.GridRow>
                 </RangeCalendar.GridHead>
                 <RangeCalendar.GridBody>
@@ -199,14 +205,18 @@ function apply() {
           onclick={() => {
             value = undefined;
             open = false;
-          }}>Clear dates</Button
+          }}
         >
+          Clear dates
+        </Button>
         <Button
           size="sm"
           variant="primary"
           disabled={!draft.start || !draft.end}
-          onclick={apply}>Apply</Button
+          onclick={apply}
         >
+          Apply
+        </Button>
       </div>
     </Popover.Content>
   </Popover.Portal>

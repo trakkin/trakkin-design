@@ -19,13 +19,15 @@ let { label, items, current, wrap = false, children }: Props = $props();
     class={[tabsListClasses(), "min-w-0 self-stretch", wrap ? "flex-wrap gap-y-0 max-sm:gap-x-2" : "overflow-x-auto"]}
   >
     {#each items as item (item.href)}
-      {@const active = current === item.href}
+      {const active = $derived(current === item.href)}
       <a
         class={tabsTriggerClasses()}
         href={item.href}
         aria-current={active ? "page" : undefined}
-        data-state={active ? "active" : "inactive"}>{item.label}</a
+        data-state={active ? "active" : "inactive"}
       >
+        {item.label}
+      </a>
     {/each}
   </nav>
   {#if children}

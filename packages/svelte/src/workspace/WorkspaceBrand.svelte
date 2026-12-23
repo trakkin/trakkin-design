@@ -32,14 +32,16 @@ let { brand, compact = false }: Props = $props();
       src={brand.icon}
     />
     <span class="min-w-0">
-      <span class="block truncate tracking-tight"
-        >{brand.name}{#if brand.section}{" "}<span class="text-text-muted">{brand.section}</span>{/if}</span
-      >
+      <span class="block truncate tracking-tight">
+        {brand.name}{#if brand.section}{" "}<span class="text-text-muted">{brand.section}</span>{/if}
+      </span>
       {#if !compact && brand.detail}
         <span
           class="block truncate text-meta font-normal text-text-muted"
-          title={brand.detail}>{brand.detail}</span
+          title={brand.detail}
         >
+          {brand.detail}
+        </span>
       {/if}
     </span>
   </svelte:element>

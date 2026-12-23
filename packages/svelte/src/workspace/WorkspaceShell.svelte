@@ -57,8 +57,10 @@ provideWorkspace({
 
 <a
   href="#workspace"
-  class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-surface-panel focus:p-2">Skip to workspace</a
+  class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-surface-panel focus:p-2"
 >
+  Skip to workspace
+</a>
 <div class="app-canvas relative h-dvh overflow-hidden p-1.5 sm:p-3 lg:pl-0">
   <div class="flex h-full min-h-0">
     <aside
@@ -75,7 +77,7 @@ provideWorkspace({
         class="mt-4 min-h-0 flex-1 space-y-1 overflow-y-auto"
       >
         {#each navigation as item (item.href)}
-          {@const active = current === item.href}
+          {const active = $derived(current === item.href)}
           <a
             href={item.href}
             aria-current={active ? "page" : undefined}
@@ -135,7 +137,7 @@ provideWorkspace({
               </p>
             {/if}
             {#each navigation as item (item.href)}
-              {@const active = current === item.href}
+              {const active = $derived(current === item.href)}
               <DropdownMenu.Item
                 aria-current={active ? "page" : undefined}
                 class={["min-h-(--control-height-md)", active && "bg-white/6 text-text-primary"]}

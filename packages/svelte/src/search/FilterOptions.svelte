@@ -44,7 +44,7 @@ $effect(() => {
       onclick={() => onchoose(hint)}
     >
       {#if hint.group}
-        {@const Icon = icon?.(hint.group) ?? Tags}
+        {const Icon = $derived(icon?.(hint.group) ?? Tags)}
         <Icon
           size={14}
           aria-hidden="true"
@@ -56,8 +56,9 @@ $effect(() => {
         <span class="ml-auto hidden max-w-1/2 truncate text-meta text-text-muted @sm:block">{hint.detail}</span>
         <span
           class="ml-auto min-w-5 rounded-sm bg-white/5 px-1 text-center text-meta text-text-muted tabular-nums @sm:ml-0"
-          >{hint.count}</span
         >
+          {hint.count}
+        </span>
       {:else if hint.detail}
         <span class="ml-auto max-w-1/2 truncate text-meta text-text-muted">{hint.detail}</span>
       {/if}

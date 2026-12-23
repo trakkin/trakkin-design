@@ -23,6 +23,8 @@ let { title, fill = false, onclear, clearLabel = "Clear filters" }: Props = $pro
   {#snippet actions()}<Button
       size="sm"
       icon={RotateCcw}
-      onclick={onclear}>{clearLabel}</Button
-    >{/snippet}
+      onclick={onclear}
+    >
+      {clearLabel}
+    </Button>{/snippet}
 </EmptyState>

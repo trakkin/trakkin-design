@@ -109,13 +109,17 @@ function slice(start: string, end: string) {
                 href={entry.link}
                 title={heading}
                 target="_blank"
-                rel="noopener noreferrer">{heading}</a
+                rel="noopener noreferrer"
               >
+                {heading}
+              </a>
             {:else}
               <strong
                 class="min-w-0 grow truncate font-medium"
-                title={heading}>{heading}</strong
+                title={heading}
               >
+                {heading}
+              </strong>
             {/if}
             <div class="control-group -my-0.5 shrink-0">
               {#if onmoveup || onmovedown}
@@ -161,8 +165,10 @@ function slice(start: string, end: string) {
           {#if entry?.title}
             <code
               class="block truncate text-meta text-text-muted"
-              title={selection.reference}>{selection.reference}</code
+              title={selection.reference}
             >
+              {selection.reference}
+            </code>
           {/if}
         </div>
       </div>
@@ -174,9 +180,9 @@ function slice(start: string, end: string) {
         class="flex w-full cursor-pointer items-center justify-between gap-2 border-t border-border-subtle px-2.5 py-1.5 text-left text-label transition-colors duration-(--motion-fast) hover:bg-white/3"
         onclick={() => (narrowing = !narrowing)}
       >
-        <span class={["min-w-0 truncate", summary ? "font-mono text-meta text-text-primary" : "text-text-secondary"]}
-          >{summary || "All of it"}</span
-        >
+        <span class={["min-w-0 truncate", summary ? "font-mono text-meta text-text-primary" : "text-text-secondary"]}>
+          {summary || "All of it"}
+        </span>
         <ChevronDown
           size={14}
           aria-hidden="true"
@@ -202,8 +208,8 @@ function slice(start: string, end: string) {
                 { value: "*custom", label: "Other part", description: "Type the part and field names yourself" },
               ]}
               onValueChange={choosePart}
-            /></Field
-          >
+            />
+          </Field>
           {#if part && !naming}
             {#key selection.target}
               <Positions
@@ -224,8 +230,8 @@ function slice(start: string, end: string) {
                       bind:value={selection.target}
                       class="font-mono"
                       spellcheck={false}
-                    /></Field
-                  >
+                    />
+                  </Field>
                   <form
                     class="control-group"
                     onsubmit={addField}
@@ -248,7 +254,7 @@ function slice(start: string, end: string) {
               {/if}
               {#if selection.target}
                 {#each names as name (name)}
-                  {@const current = selection.predicates.find((item) => item.name === name)}
+                  {const current = $derived(selection.predicates.find((item) => item.name === name))}
                   <div class="grid items-end gap-2 sm:grid-cols-[minmax(0,8rem)_minmax(0,9rem)_minmax(0,1fr)]">
                     <Field label={name}>
                       <Select
@@ -261,20 +267,20 @@ function slice(start: string, end: string) {
                           { label: "One of", value: "set" },
                         ]}
                         onValueChange={(kind) => setKind(name, kind)}
-                      /></Field
-                    >
+                      />
+                    </Field>
                     {#if current?.kind === "exact"}
                       <Field label="Value">
-                        <TextInput bind:value={current.value} /></Field
-                      >
+                        <TextInput bind:value={current.value} />
+                      </Field>
                     {:else if current?.kind === "range"}
                       <div class="control-group">
                         <Field
                           label="From"
                           class="min-w-0 grow"
                         >
-                          <TextInput bind:value={current.lower} /></Field
-                        >
+                          <TextInput bind:value={current.lower} />
+                        </Field>
                         <Field
                           label="To"
                           class="min-w-0 grow"
@@ -282,8 +288,8 @@ function slice(start: string, end: string) {
                           <TextInput
                             bind:value={current.upper}
                             placeholder="Onwards"
-                          /></Field
-                        >
+                          />
+                        </Field>
                       </div>
                     {:else if current?.kind === "set"}
                       <Field label="Values">
@@ -295,8 +301,8 @@ function slice(start: string, end: string) {
                               .split(",")
                               .map((item) => item.trim())
                               .filter(Boolean))}
-                        /></Field
-                      >
+                        />
+                      </Field>
                     {/if}
                   </div>
                 {/each}
@@ -305,18 +311,24 @@ function slice(start: string, end: string) {
                 <Button
                   size="xs"
                   variant={!selection.start && !selection.end ? "secondary" : "ghost"}
-                  onclick={() => slice("", "")}>Whole</Button
+                  onclick={() => slice("", "")}
                 >
+                  Whole
+                </Button>
                 <Button
                   size="xs"
                   variant={selection.start === "0" && selection.end === "1/2" ? "secondary" : "ghost"}
-                  onclick={() => slice("0", "1/2")}>First half</Button
+                  onclick={() => slice("0", "1/2")}
                 >
+                  First half
+                </Button>
                 <Button
                   size="xs"
                   variant={selection.start === "1/2" && selection.end === "1" ? "secondary" : "ghost"}
-                  onclick={() => slice("1/2", "1")}>Second half</Button
+                  onclick={() => slice("1/2", "1")}
                 >
+                  Second half
+                </Button>
               </div>
               <div class="grid grid-cols-3 gap-2">
                 <Field label="Slice start">
@@ -324,23 +336,23 @@ function slice(start: string, end: string) {
                     placeholder="0"
                     maxlength={79}
                     bind:value={selection.start}
-                  /></Field
-                >
+                  />
+                </Field>
                 <Field label="Slice end">
                   <TextInput
                     placeholder="1"
                     maxlength={79}
                     bind:value={selection.end}
-                  /></Field
-                >
+                  />
+                </Field>
                 <Field label="Relative length">
                   <TextInput
                     placeholder="1"
                     inputmode="numeric"
                     maxlength={20}
                     bind:value={selection.weight}
-                  /></Field
-                >
+                  />
+                </Field>
               </div>
             </div>
           </details>

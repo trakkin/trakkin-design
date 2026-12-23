@@ -53,8 +53,10 @@ function remove(index: number) {
           <Tabs.Trigger
             value={mode.value}
             title={mode.description}
-            disabled={mode.value === "single" && chosen > 1}>{mode.label}</Tabs.Trigger
+            disabled={mode.value === "single" && chosen > 1}
           >
+            {mode.label}
+          </Tabs.Trigger>
         {/each}
       </Tabs.List>
     </Tabs.Root>
@@ -77,8 +79,10 @@ function remove(index: number) {
       size="sm"
       variant="ghost"
       icon={Plus}
-      onclick={() => (picking = expression.selections.length)}>Add another entry</Button
+      onclick={() => (picking = expression.selections.length)}
     >
+      Add another entry
+    </Button>
   {/if}
 </section>
 {#if picking !== undefined}

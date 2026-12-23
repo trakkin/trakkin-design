@@ -98,9 +98,9 @@ const selectedItem = $derived(items.find((item) => item.value === value));
               {#snippet children({ selected })}
                 <span class="min-w-0 flex-1">
                   <span class="block truncate">{item.label}</span>
-                  {#if item.description}<span class="mt-0.5 block truncate text-meta text-text-muted"
-                      >{item.description}</span
-                    >{/if}
+                  {#if item.description}<span class="mt-0.5 block truncate text-meta text-text-muted">
+                      {item.description}
+                    </span>{/if}
                 </span>
                 {#if selected}
                   <Check

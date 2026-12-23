@@ -19,7 +19,7 @@ let { checked = $bindable(false), indeterminate = $bindable(false), class: class
   bind:indeterminate
 >
   {#snippet children({ checked: isChecked, indeterminate: isIndeterminate })}
-    {@const Icon = isIndeterminate ? Minus : Check}
+    {const Icon = $derived(isIndeterminate ? Minus : Check)}
     <span
       class={[
         "flex items-center justify-center transition-[opacity,scale] duration-(--motion-standard) ease-kinetic",

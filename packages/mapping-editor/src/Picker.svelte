@@ -127,7 +127,7 @@ function keys(event: KeyboardEvent) {
         {id}
       >
         {#each choices as entry, index (entry.reference)}
-          {@const via = identifiers(entry)}
+          {const via = $derived(identifiers(entry))}
           <div
             role="none"
             class="flex items-center gap-1"
@@ -148,11 +148,13 @@ function keys(event: KeyboardEvent) {
                   images={[{ src: entry.image, fit: "cover" }]}
                 />
               {/if}
-              <span class="min-w-0 wrap-anywhere"
-                ><strong>{entry.title || (entry.detail ? "Untitled" : "Use reference")}</strong><span
-                  class="block text-meta text-text-muted">{entry.detail}</span
-                ><code class="text-meta">{chosen[entry.reference] ?? entry.reference}</code></span
-              >
+              <span class="min-w-0 wrap-anywhere">
+                <strong>{entry.title || (entry.detail ? "Untitled" : "Use reference")}</strong><span
+                  class="block text-meta text-text-muted"
+                >
+                  {entry.detail}
+                </span><code class="text-meta">{chosen[entry.reference] ?? entry.reference}</code>
+              </span>
             </button>
             {#if via.length > 1}
               <Select

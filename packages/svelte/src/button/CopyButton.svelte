@@ -46,7 +46,9 @@ async function copy() {
   onclick={copy}
 >
   <span
-    class:sr-only={iconOnly}
-    aria-live="polite">{feedback ?? "Copy"}</span
+    class={{ "sr-only": iconOnly }}
+    aria-live="polite"
   >
+    {feedback ?? "Copy"}
+  </span>
 </Button>

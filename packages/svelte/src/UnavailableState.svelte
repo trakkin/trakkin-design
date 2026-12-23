@@ -19,6 +19,8 @@ let { title, message, retry, retryLabel = "Retry" }: Props = $props();
   {#snippet actions()}<Button
       size="sm"
       icon={RefreshCw}
-      onclick={retry}>{retryLabel}</Button
-    >{/snippet}
+      onclick={retry}
+    >
+      {retryLabel}
+    </Button>{/snippet}
 </EmptyState>

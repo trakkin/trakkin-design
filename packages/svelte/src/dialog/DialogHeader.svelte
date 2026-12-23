@@ -25,14 +25,15 @@ const expansion = hasDialogExpansion() ? useDialogExpansion() : undefined;
   class="flex shrink-0 items-start justify-between gap-3 border-b border-border-subtle px-(--dialog-padding) py-(--toolbar-padding)"
 >
   <div class="min-w-0">
-    <Dialog.Title class="flex min-h-7 items-center text-heading font-semibold wrap-anywhere text-text-primary"
-      >{title}</Dialog.Title
-    >
+    <Dialog.Title class="flex min-h-7 items-center text-heading font-semibold wrap-anywhere text-text-primary">
+      {title}
+    </Dialog.Title>
     {#if description}
       <Dialog.Description
         class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-meta wrap-anywhere text-text-muted"
-        >{@render description()}</Dialog.Description
       >
+        {@render description()}
+      </Dialog.Description>
     {/if}
   </div>
   <div class="control-group shrink-0">

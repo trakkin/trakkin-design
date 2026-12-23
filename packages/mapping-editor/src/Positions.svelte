@@ -86,7 +86,7 @@ async function load(cursor: string | null = null, append = false) {
           {/if}
           <div class="flex flex-wrap gap-1">
             {#each group.positions as position, rowIndex (rowIndex)}
-              {@const chosen = predicates.length > 0 && matches(predicates, position.values)}
+              {const chosen = $derived(predicates.length > 0 && matches(predicates, position.values))}
               <button
                 type="button"
                 aria-label={position.label}
@@ -101,8 +101,9 @@ async function load(cursor: string | null = null, append = false) {
                 ]}
                 onclick={(event) =>
                   onselect(extend(event.shiftKey ? predicates : [], position.values, position.ordinal))}
-                >{position.text}</button
               >
+                {position.text}
+              </button>
             {/each}
           </div>
         </fieldset>
@@ -131,7 +132,9 @@ async function load(cursor: string | null = null, append = false) {
     <Button
       size="xs"
       {loading}
-      onclick={() => (failure ? load() : load(next, true))}>{failure ? "Retry" : "Load more"}</Button
+      onclick={() => (failure ? load() : load(next, true))}
     >
+      {failure ? "Retry" : "Load more"}
+    </Button>
   {/if}
 </div>

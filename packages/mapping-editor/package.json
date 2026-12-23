@@ -16,11 +16,11 @@
     "./styles.css": "./styles.css"
   },
   "dependencies": {
-    "@lucide/svelte": "1.49.0"
+    "@lucide/svelte": "1.94.0"
   },
   "peerDependencies": {
     "@trakkin/svelte": "*",
-    "svelte": "^5.57.1",
+    "svelte": "^5.63.0",
     "tailwindcss": "^4.3.5"
   }
 }

@@ -57,7 +57,7 @@ const shapeClasses = {
 >
   {#if image}
     {#key image.src}
-      {@const src = image.src}
+      {const src = $derived(image.src)}
       <img
         {alt}
         class={[

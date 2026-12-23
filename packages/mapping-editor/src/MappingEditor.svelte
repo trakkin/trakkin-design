@@ -199,12 +199,16 @@ function close() {
           <Tabs.List aria-label="Editor mode">
             <Tabs.Trigger
               value="guided"
-              disabled={pending || busy}>Guided</Tabs.Trigger
+              disabled={pending || busy}
             >
+              Guided
+            </Tabs.Trigger>
             <Tabs.Trigger
               value="dsl"
-              disabled={pending || busy}>DSL</Tabs.Trigger
+              disabled={pending || busy}
             >
+              DSL
+            </Tabs.Trigger>
           </Tabs.List>
         </Tabs.Root>
         {@render extra?.()}
@@ -233,11 +237,12 @@ function close() {
                   <Tabs.Trigger
                     value={item.value}
                     class="grow gap-1.5"
-                    >{item.label}<MappingOperator
+                  >
+                    {item.label}<MappingOperator
                       value={item.value}
                       inline
-                    /></Tabs.Trigger
-                  >
+                    />
+                  </Tabs.Trigger>
                 {/each}
               </Tabs.List>
             </Tabs.Root>
@@ -277,8 +282,8 @@ function close() {
               spellcheck={false}
               rows={12}
               class="font-mono"
-            /></Field
-          >
+            />
+          </Field>
           {#if multiple}
             <p class="text-meta text-text-muted">Leave a blank line between mappings.</p>
           {/if}
@@ -288,8 +293,8 @@ function close() {
             maxlength={512}
             bind:value={rationale}
             placeholder={guided && form.operator.startsWith("!") ? "Explain why" : "Optional"}
-          /></Field
-        >
+          />
+        </Field>
         {#if problem}
           <Notice>{problem}</Notice>
         {:else if notices.length}
@@ -315,17 +320,13 @@ function close() {
             class="text-text-muted"
           /><span class="text-text-muted">Checking</span>
         {:else if problem || errors}
-          <span class="size-1.5 shrink-0 rounded-full bg-danger"></span><span
-            >{problem
-              ? "Couldn't check this mapping"
-              : errors === 1
-                ? "1 problem to fix"
-                : `${errors} problems to fix`}</span
-          >
+          <span class="size-1.5 shrink-0 rounded-full bg-danger"></span><span>
+            {problem ? "Couldn't check this mapping" : errors === 1 ? "1 problem to fix" : `${errors} problems to fix`}
+          </span>
         {:else if checked}
-          <span class="size-1.5 shrink-0 rounded-full bg-success"></span><span
-            >Ready{warnings ? ` \u00b7 ${warnings === 1 ? "1 warning" : `${warnings} warnings`}` : ""}</span
-          >
+          <span class="size-1.5 shrink-0 rounded-full bg-success"></span><span>
+            Ready{warnings ? ` \u00b7 ${warnings === 1 ? "1 warning" : `${warnings} warnings`}` : ""}
+          </span>
         {/if}
       </p>
       {@render footer({
