@@ -14,7 +14,7 @@ type Props = Omit<HTMLAttributes<HTMLDivElement>, "children" | "placeholder"> & 
   alt?: string;
   children?: Snippet;
   placeholder?: Snippet;
-  shape?: "landscape" | "poster" | "square";
+  shape?: "landscape" | "portrait" | "square";
   images?: readonly ArtworkImage[];
   frame?: "card" | "thumbnail" | "bleed";
 };
@@ -24,7 +24,7 @@ let {
   children,
   placeholder,
   class: className,
-  shape = "poster",
+  shape = "portrait",
   frame = "card",
   images = [],
   ...restProps
@@ -39,7 +39,7 @@ $effect(() => {
 
 const shapeClasses = {
   landscape: "aspect-video",
-  poster: "aspect-2/3",
+  portrait: "aspect-2/3",
   square: "aspect-square",
 };
 </script>
@@ -60,11 +60,7 @@ const shapeClasses = {
       {const src = $derived(image.src)}
       <img
         {alt}
-        class={[
-          "absolute inset-0 size-full",
-          image.fit === "cover" ? "object-cover" : "object-contain",
-          image.fit === "contain" && (shape === "square" ? "p-[10%]" : "p-[18%]"),
-        ]}
+        class={["absolute inset-0 size-full", image.fit === "cover" ? "object-cover" : "object-scale-down"]}
         decoding="async"
         loading="lazy"
         onerror={() => failed.push(src)}
