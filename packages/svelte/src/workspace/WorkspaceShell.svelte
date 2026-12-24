@@ -4,7 +4,7 @@
 >
 import type { IconComponent } from "../icon";
 
-export type NavigationItem = { href: string; label: string; icon: IconComponent };
+export type NavigationItem = { href: string; label: string; icon: IconComponent; count?: number };
 </script>
 
 <script lang="ts">
@@ -55,6 +55,12 @@ provideWorkspace({
 });
 </script>
 
+{#snippet badge(count = 0)}
+  {#if count}
+    <span class="ml-auto rounded-full bg-white/8 px-1.5 text-meta text-text-secondary tabular-nums">{count}</span>
+  {/if}
+{/snippet}
+
 <a
   href="#workspace"
   class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-surface-panel focus:p-2"
@@ -100,6 +106,7 @@ provideWorkspace({
               size={14}
             />
             <span>{item.label}</span>
+            {@render badge(item.count)}
           </a>
         {/each}
       </nav>
@@ -149,6 +156,7 @@ provideWorkspace({
                   class={active ? "text-accent" : undefined}
                 />
                 <span>{item.label}</span>
+                {@render badge(item.count)}
               </DropdownMenu.Item>
             {/each}
           </DropdownMenu.Content>
