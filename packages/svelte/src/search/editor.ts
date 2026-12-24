@@ -1,4 +1,4 @@
-import type { LucideIcon } from "@lucide/svelte";
+import type { IconComponent } from "../icon";
 
 export type SearchField = {
   group: string;
@@ -29,7 +29,7 @@ export type FilterEditor<F extends SearchField> = {
   editInput: (condition: SearchFilter<F>) => string;
   placeholder: (step: FilterStep<F>) => string;
   fieldId?: (field: F) => string;
-  icon?: (group: F["group"]) => LucideIcon;
+  icon?: (group: F["group"]) => IconComponent;
   groupLabel?: (group: F["group"]) => string;
   helpText?: (step: FilterStep<F>) => string;
   inputMode?: (field: F) => "numeric" | "decimal" | "text";

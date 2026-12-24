@@ -2,9 +2,9 @@
   module
   lang="ts"
 >
-import type { LucideIcon } from "@lucide/svelte";
+import type { IconComponent } from "../icon";
 
-export type NavigationItem = { href: string; label: string; icon: LucideIcon };
+export type NavigationItem = { href: string; label: string; icon: IconComponent };
 </script>
 
 <script lang="ts">

@@ -11,6 +11,7 @@ export { default as EmptyState } from "./EmptyState.svelte";
 export { default as FilterSearch } from "./search/FilterSearch.svelte";
 export type { FilterEditor, FilterHint, FilterStep, SearchField, SearchFilter } from "./search/editor";
 export { default as FilterSwitch } from "./FilterSwitch.svelte";
+export type { IconComponent } from "./icon";
 export * from "./input";
 export { default as LoadingState } from "./LoadingState.svelte";
 export { default as MediaArtwork, type ArtworkImage } from "./MediaArtwork.svelte";

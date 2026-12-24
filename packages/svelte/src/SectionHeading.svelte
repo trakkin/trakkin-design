@@ -1,11 +1,11 @@
 <script lang="ts">
-import type { LucideIcon } from "@lucide/svelte";
 import type { Snippet } from "svelte";
 import type { HTMLAttributes } from "svelte/elements";
+import type { IconComponent } from "./icon";
 
 type Props = Omit<HTMLAttributes<HTMLHeadingElement>, "children"> & {
   level?: 2 | 3 | 4 | 5 | 6;
-  icon?: LucideIcon;
+  icon?: IconComponent;
   children: Snippet;
 };
 

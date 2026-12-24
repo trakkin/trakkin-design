@@ -1,13 +1,13 @@
 <script lang="ts">
-import type { LucideIcon } from "@lucide/svelte";
 import { Button as Primitive, type ButtonRootProps } from "bits-ui";
+import type { IconComponent } from "../icon";
 import Spinner from "../Spinner.svelte";
 import { type ButtonSize, type ButtonVariant, buttonClasses } from "./styles";
 
 type Props = ButtonRootProps & {
   size?: ButtonSize;
   variant?: ButtonVariant;
-  icon?: LucideIcon;
+  icon?: IconComponent;
   loading?: boolean;
   square?: boolean;
 };

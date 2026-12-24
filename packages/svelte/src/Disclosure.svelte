@@ -1,12 +1,12 @@
 <script lang="ts">
-import type { LucideIcon } from "@lucide/svelte";
 import ChevronRight from "@lucide/svelte/icons/chevron-right";
 import type { Snippet } from "svelte";
+import type { IconComponent } from "./icon";
 
 type Props = {
   label: string;
   open?: boolean;
-  icon?: LucideIcon;
+  icon?: IconComponent;
   compact?: boolean;
   class?: string;
   children: Snippet;
