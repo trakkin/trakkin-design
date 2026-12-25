@@ -11,8 +11,8 @@ let { recent, onpick, onclose }: Props = $props();
 
 const source = useEditorSource();
 const id = $props.id();
-let query = $state("");
-let origin = $state("");
+let query = $state(source().query ?? "");
+let picked = $state<string>();
 let entries = $state<MappingEntry[]>([]);
 let loading = $state(false);
 let failure = $state("");
@@ -20,6 +20,8 @@ let input = $state<HTMLInputElement>();
 let active = $state(0);
 let chosen = $state<Record<string, string>>({});
 const sources = $derived(source().sources);
+const origins = $derived([...(sources?.all ? [{ value: "", label: sources.all }] : []), ...(sources?.items ?? [])]);
+const origin = $derived(picked ?? origins[0]?.value);
 const pasted = $derived(pastedReference(query));
 const term = $derived(pasted ?? query.trim());
 const choices = $derived.by(() => {
@@ -91,6 +93,7 @@ function keys(event: KeyboardEvent) {
     onOpenAutoFocus={(event) => {
       event.preventDefault();
       input?.focus();
+      input?.select();
     }}
   >
     <Dialog.Header
@@ -104,8 +107,8 @@ function keys(event: KeyboardEvent) {
           <Select
             class="w-32 shrink-0 sm:w-40"
             ariaLabel={sources.label}
-            bind:value={origin}
-            items={[{ value: "", label: sources.all }, ...sources.items]}
+            bind:value={() => origin, (value) => (picked = value)}
+            items={origins}
           />
         {/if}
         <TextInput

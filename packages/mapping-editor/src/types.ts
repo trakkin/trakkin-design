@@ -72,8 +72,10 @@ export type MappingCheck = {
 };
 
 export type MappingEditorSource = {
-  /** Where entries come from. Without it, a search can't be narrowed to one of them. */
-  sources?: { label: string; all: string; items: { value: string; label: string }[] };
+  /** Where entries come from. Without `all`, a search stays within one of them. */
+  sources?: { label: string; all?: string; items: { value: string; label: string }[] };
+  /** What a search starts with. */
+  query?: string;
   search: (query: string, signal: AbortSignal, source?: string) => Promise<MappingEntry[]>;
   positions: (
     reference: string,
