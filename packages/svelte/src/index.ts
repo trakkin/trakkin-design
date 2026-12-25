@@ -13,6 +13,7 @@ export type { FilterEditor, FilterHint, FilterStep, SearchField, SearchFilter } 
 export { default as FilterSwitch } from "./FilterSwitch.svelte";
 export type { IconComponent } from "./icon";
 export * from "./input";
+export { default as Inspector } from "./Inspector.svelte";
 export { default as LoadingState } from "./LoadingState.svelte";
 export { default as MediaArtwork, type ArtworkImage } from "./MediaArtwork.svelte";
 export { default as MetadataGrid } from "./MetadataGrid.svelte";
