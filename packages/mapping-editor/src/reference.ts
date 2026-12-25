@@ -1,3 +1,5 @@
+import type { MappingEntry } from "./types";
+
 export function pastedReference(value: string) {
   let reference = value.trim();
   if (reference.startsWith('"')) {
@@ -18,4 +20,8 @@ export function pastedReference(value: string) {
     new TextEncoder().encode(reference).length <= 4096
     ? reference
     : null;
+}
+
+export function unlisted(reference: string): MappingEntry {
+  return { reference, title: "", detail: "", image: null, link: null, parts: [] };
 }

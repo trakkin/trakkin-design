@@ -1,32 +1,35 @@
 <script lang="ts">
-import { Dialog, LoadingState, MediaArtwork, Notice, Select, TextInput } from "@trakkin/svelte";
+import { Dialog, LoadingState, Notice, SectionHeading, Select, TextInput } from "@trakkin/svelte";
 import { useEditorSource } from "./context";
-import { pastedReference } from "./reference";
+import EntrySummary from "./EntrySummary.svelte";
+import { pastedReference, unlisted } from "./reference";
 import type { MappingEntry } from "./types";
 
-type Props = { onpick: (entry: MappingEntry) => void; onclose: () => void };
+type Props = { recent: MappingEntry[]; onpick: (entry: MappingEntry) => void; onclose: () => void };
 
-let { onpick, onclose }: Props = $props();
+let { recent, onpick, onclose }: Props = $props();
 
 const source = useEditorSource();
 const id = $props.id();
 let query = $state("");
+let origin = $state("");
 let entries = $state<MappingEntry[]>([]);
 let loading = $state(false);
 let failure = $state("");
 let input = $state<HTMLInputElement>();
 let active = $state(0);
 let chosen = $state<Record<string, string>>({});
+const sources = $derived(source().sources);
 const pasted = $derived(pastedReference(query));
 const term = $derived(pasted ?? query.trim());
-const choices = $derived(
-  pasted && !entries.some((item) => item.reference === pasted)
-    ? [...entries, { reference: pasted, title: "", detail: "", image: null, link: null, parts: [] }]
-    : entries,
-);
+const choices = $derived.by(() => {
+  if (!term) return recent;
+  return pasted && !entries.some((item) => item.reference === pasted) ? [...entries, unlisted(pasted)] : entries;
+});
 
 $effect(() => {
   const controller = new AbortController();
+  const from = pasted ? undefined : origin || undefined;
   active = 0;
   chosen = {};
   entries = [];
@@ -35,7 +38,7 @@ $effect(() => {
   if (!term) return;
   const timer = setTimeout(async () => {
     try {
-      const results = await source().search(term, controller.signal);
+      const results = await source().search(term, controller.signal, from);
       if (!controller.signal.aborted) entries = results;
     } catch (cause) {
       if (!controller.signal.aborted) failure = cause instanceof Error ? cause.message : "Search failed.";
@@ -96,18 +99,28 @@ function keys(event: KeyboardEvent) {
       {onclose}
     />
     <Dialog.Body class="space-y-(--section-gap)">
-      <TextInput
-        bind:ref={input}
-        bind:value={query}
-        type="search"
-        aria-label="Search catalog"
-        placeholder="Search or paste a reference"
-        onkeydown={keys}
-        role="combobox"
-        aria-controls={id}
-        aria-expanded={!!choices.length}
-        aria-activedescendant={choices.length ? id + "-" + active : undefined}
-      />
+      <div class="control-group">
+        {#if sources && sources.items.length > 1}
+          <Select
+            class="w-32 shrink-0 sm:w-40"
+            ariaLabel={sources.label}
+            bind:value={origin}
+            items={[{ value: "", label: sources.all }, ...sources.items]}
+          />
+        {/if}
+        <TextInput
+          bind:ref={input}
+          bind:value={query}
+          type="search"
+          aria-label="Search catalog"
+          placeholder="Search or paste a reference"
+          onkeydown={keys}
+          role="combobox"
+          aria-controls={id}
+          aria-expanded={!!choices.length}
+          aria-activedescendant={choices.length ? id + "-" + active : undefined}
+        />
+      </div>
       {#if pasted && query.trimEnd() !== query && !query.trimStart().startsWith('"')}
         <p class="text-label text-text-muted">Use double quotes to keep spaces at the end of a reference.</p>
       {/if}
@@ -121,9 +134,12 @@ function keys(event: KeyboardEvent) {
       {:else if term && !choices.length}
         <p class="text-label text-text-muted">No entries found.</p>
       {/if}
+      {#if !term && recent.length}
+        <SectionHeading level={3}>Recent entries</SectionHeading>
+      {/if}
       <div
         role="listbox"
-        aria-label="Catalog matches"
+        aria-label={term ? "Catalog matches" : "Recent entries"}
         {id}
       >
         {#each choices as entry, index (entry.reference)}
@@ -138,23 +154,10 @@ function keys(event: KeyboardEvent) {
               tabindex="-1"
               role="option"
               aria-selected={index === active}
-              class="interactive-row flex min-w-0 flex-1 items-center gap-2 rounded-control px-2 py-1.5 text-left aria-selected:bg-surface-selected"
+              class="interactive-row flex h-18 min-w-0 flex-1 items-center rounded-control px-2 text-left aria-selected:bg-surface-selected"
               onclick={() => pick(entry)}
             >
-              {#if entry.image}
-                <MediaArtwork
-                  frame="thumbnail"
-                  class="w-(--thumbnail-width) shrink-0"
-                  images={[{ src: entry.image, fit: "cover" }]}
-                />
-              {/if}
-              <span class="min-w-0 wrap-anywhere">
-                <strong>{entry.title || (entry.detail ? "Untitled" : "Use reference")}</strong><span
-                  class="block text-meta text-text-muted"
-                >
-                  {entry.detail}
-                </span><code class="text-meta">{chosen[entry.reference] ?? entry.reference}</code>
-              </span>
+              <EntrySummary entry={{ ...entry, reference: chosen[entry.reference] ?? entry.reference }} />
             </button>
             {#if via.length > 1}
               <Select

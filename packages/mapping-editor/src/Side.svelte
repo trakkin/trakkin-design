@@ -1,39 +1,42 @@
 <script lang="ts">
 import Plus from "@lucide/svelte/icons/plus";
+import Search from "@lucide/svelte/icons/search";
 import { Button, SectionHeading, Tabs } from "@trakkin/svelte";
-import { modes, selection } from "./form";
+import type { Block } from "./blocks";
+import { emptyEntry, groupings, type SideForm } from "./form";
 import Picker from "./Picker.svelte";
 import Selection from "./Selection.svelte";
-import type { Composition, ExpressionForm, MappingDiagnostic, MappingEntry, Side } from "./types";
+import type { MappingDiagnostic, MappingEntry } from "./types";
 
 type Props = {
-  side: Side;
-  expression: ExpressionForm;
+  title: string;
+  form: SideForm;
   entries: Record<string, MappingEntry>;
-  diagnostics: MappingDiagnostic[];
+  blocks: Block[];
+  diagnostics: MappingDiagnostic[][];
 };
 
-let { side, expression = $bindable(), entries = $bindable(), diagnostics }: Props = $props();
+let { title, form = $bindable(), entries = $bindable(), blocks, diagnostics }: Props = $props();
 
 let picking = $state<number>();
-const title = $derived(side === "left" ? "Left side" : "Right side");
-const chosen = $derived(expression.selections.filter((item) => item.reference).length);
+const several = $derived(form.entries.length > 1);
+const ordered = $derived(form.mode === "ordered");
 
-function compose(mode: Composition) {
-  if (mode === "single")
-    expression.selections = [expression.selections.find((item) => item.reference) ?? expression.selections[0]];
-  else if (expression.selections.length < 2) expression.selections.push(selection());
-  expression.mode = mode;
+function pick(entry: MappingEntry) {
+  if (picking === undefined) return;
+  entries[entry.reference] = entry;
+  form.entries[picking] = emptyEntry(entry.reference);
+  picking = undefined;
 }
 
 function move(index: number, to: number) {
-  const [item] = expression.selections.splice(index, 1);
-  expression.selections.splice(to, 0, item);
+  const [item] = form.entries.splice(index, 1);
+  form.entries.splice(to, 0, item);
 }
 
 function remove(index: number) {
-  expression.selections.splice(index, 1);
-  if (expression.selections.length === 1) expression.mode = "single";
+  form.entries.splice(index, 1);
+  if (!several) form.mode = "ordered";
 }
 </script>
 
@@ -41,58 +44,64 @@ function remove(index: number) {
   class="min-w-0 space-y-2"
   aria-label={title}
 >
-  <div class="control-group flex-wrap">
+  <div class="control-group min-h-(--control-height-md)">
     <SectionHeading class="grow">{title}</SectionHeading>
-    <Tabs.Root
-      variant="segmented"
-      value={expression.mode}
-      onValueChange={(mode) => compose(mode as Composition)}
-    >
-      <Tabs.List aria-label={title + " grouping"}>
-        {#each modes as mode (mode.value)}
-          <Tabs.Trigger
-            value={mode.value}
-            title={mode.description}
-            disabled={mode.value === "single" && chosen > 1}
-          >
-            {mode.label}
-          </Tabs.Trigger>
-        {/each}
-      </Tabs.List>
-    </Tabs.Root>
+    {#if several || !ordered}
+      <Tabs.Root
+        variant="segmented"
+        value={form.mode}
+        onValueChange={(mode) => (form.mode = mode as SideForm["mode"])}
+      >
+        <Tabs.List aria-label={`${title} grouping`}>
+          {#each groupings as grouping (grouping.value)}
+            <Tabs.Trigger
+              value={grouping.value}
+              title={grouping.description}
+            >
+              {grouping.label}
+            </Tabs.Trigger>
+          {/each}
+        </Tabs.List>
+      </Tabs.Root>
+    {/if}
   </div>
-  {#each expression.selections as item, index (item)}
-    <Selection
-      bind:selection={expression.selections[index]}
-      entry={entries[item.reference]}
-      diagnostics={diagnostics.filter(({ location }) => location?.index === index)}
-      onchoose={() => (picking = index)}
-      onremove={expression.selections.length > 1 ? () => remove(index) : undefined}
-      onmoveup={expression.mode === "ordered" && index > 0 ? () => move(index, index - 1) : undefined}
-      onmovedown={expression.mode === "ordered" && index < expression.selections.length - 1
-        ? () => move(index, index + 1)
-        : undefined}
-    />
-  {/each}
-  {#if expression.mode !== "single"}
+  {#if form.entries[0].reference}
+    {#each form.entries as item, index (item)}
+      <Selection
+        bind:form={form.entries[index]}
+        block={blocks[index]}
+        diagnostics={diagnostics[index]}
+        onchoose={() => (picking = index)}
+        onremove={several ? () => remove(index) : undefined}
+        onmoveup={ordered && index > 0 ? () => move(index, index - 1) : undefined}
+        onmovedown={ordered && index < form.entries.length - 1 ? () => move(index, index + 1) : undefined}
+      />
+    {/each}
     <Button
       size="sm"
       variant="ghost"
       icon={Plus}
-      onclick={() => (picking = expression.selections.length)}
+      onclick={() => (picking = form.entries.length)}
     >
       Add another entry
     </Button>
+  {:else}
+    <button
+      type="button"
+      class="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-panel border border-dashed border-border-strong py-9 text-label font-[520] text-text-secondary transition-colors duration-(--motion-fast) hover:border-accent/50 hover:text-text-primary"
+      onclick={() => (picking = 0)}
+    >
+      <Search
+        size={14}
+        aria-hidden="true"
+      />Choose an entry
+    </button>
   {/if}
 </section>
 {#if picking !== undefined}
   <Picker
+    recent={Object.values(entries)}
     onclose={() => (picking = undefined)}
-    onpick={(entry) => {
-      if (picking === undefined) return;
-      entries[entry.reference] = entry;
-      expression.selections[picking] = selection(entry.reference);
-      picking = undefined;
-    }}
+    onpick={pick}
   />
 {/if}

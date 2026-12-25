@@ -38,6 +38,7 @@ export type MappingEntry = {
   reference: string;
   title: string;
   detail: string;
+  source?: { name: string; icon: string | null };
   image: string | null;
   link: string | null;
   parts: MappingPart[];
@@ -49,6 +50,9 @@ export type MappingPosition = {
   context: Record<string, string>;
   label: string;
   detail: string;
+  /** What the source calls the part that this position is in. */
+  within?: string;
+  note?: string;
 };
 
 export type MappingPositionView = { context: Record<string, string>; cursor: string };
@@ -68,7 +72,9 @@ export type MappingCheck = {
 };
 
 export type MappingEditorSource = {
-  search: (query: string, signal: AbortSignal) => Promise<MappingEntry[]>;
+  /** Where entries come from. Without it, a search can't be narrowed to one of them. */
+  sources?: { label: string; all: string; items: { value: string; label: string }[] };
+  search: (query: string, signal: AbortSignal, source?: string) => Promise<MappingEntry[]>;
   positions: (
     reference: string,
     target: string,

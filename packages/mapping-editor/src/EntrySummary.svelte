@@ -1,0 +1,71 @@
+<script lang="ts">
+import Image from "@lucide/svelte/icons/image";
+import { MediaArtwork } from "@trakkin/svelte";
+import type { MappingEntry } from "./types";
+
+type Props = { entry: MappingEntry; linked?: boolean };
+
+let { entry, linked = false }: Props = $props();
+
+const heading = $derived(entry.title || entry.reference);
+const about = $derived([entry.source?.name, entry.detail].filter(Boolean).join(" \u00b7 "));
+const id = $derived(entry.source ? entry.reference.slice(entry.reference.indexOf("://") + 3) : entry.reference);
+</script>
+
+<span class="flex min-w-0 grow items-center gap-3">
+  <MediaArtwork
+    frame="thumbnail"
+    class="w-10 shrink-0"
+    images={entry.image ? [{ src: entry.image, fit: "cover" }] : []}
+  >
+    {#snippet placeholder()}
+      <Image
+        aria-hidden="true"
+        size={14}
+      />
+    {/snippet}
+  </MediaArtwork>
+  <span class="min-w-0 grow">
+    {#if linked && entry.link}
+      <a
+        class="block truncate font-medium hover:text-accent"
+        href={entry.link}
+        title={heading}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        {heading}
+      </a>
+    {:else}
+      <strong
+        class="block truncate font-medium"
+        title={heading}
+      >
+        {heading}
+      </strong>
+    {/if}
+    {#if about}
+      <span
+        class="flex items-center gap-1.5 text-label text-text-secondary"
+        title={about}
+      >
+        {#if entry.source?.icon}
+          <img
+            src={entry.source.icon}
+            alt=""
+            class="size-4 shrink-0 object-contain"
+          />
+        {/if}
+        <span class="truncate">{about}</span>
+      </span>
+    {/if}
+    {#if entry.title}
+      <code
+        class="block truncate text-meta text-text-muted"
+        title={entry.reference}
+      >
+        {id}
+      </code>
+    {/if}
+  </span>
+</span>
