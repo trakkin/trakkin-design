@@ -10,13 +10,16 @@ let { children, class: className, ref = $bindable(null), size = "xl", ...restPro
 provideDialogExpansion(fixedSize);
 </script>
 
+<!-- Portals stack in mount order, so a dialog that the page mounted first would open behind its drawer. -->
 <Primitive.Portal>
-  <Primitive.Overlay class={backdrop} />
-  <Primitive.Content
-    bind:ref
-    {...restProps}
-    class={[drawer, widths[size], className]}
-  >
-    {@render children?.()}
-  </Primitive.Content>
+  <div class="relative z-40">
+    <Primitive.Overlay class={backdrop} />
+    <Primitive.Content
+      bind:ref
+      {...restProps}
+      class={[drawer, widths[size], className]}
+    >
+      {@render children?.()}
+    </Primitive.Content>
+  </div>
 </Primitive.Portal>
