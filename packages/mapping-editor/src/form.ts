@@ -1,6 +1,5 @@
 import type { Composition, MappingField, Operator, PredicateForm, SelectionForm } from "./types";
 
-/** An entry on one side. Its pieces are selections of the same part that follow one another. */
 export type EntryForm = Omit<SelectionForm, "predicates"> & { pieces: PredicateForm[][] };
 
 export type SideForm = { mode: Exclude<Composition, "single">; entries: EntryForm[] };
@@ -71,7 +70,6 @@ export function predicate(name: string, kind: PredicateForm["kind"]): PredicateF
   return { name, kind, values: [] };
 }
 
-/** The number that a value stands for, unless it is a name. */
 export function whole(value: string) {
   return /^(0|-?[1-9]\d*)$/.test(value) ? Number(value) : NaN;
 }
@@ -90,7 +88,6 @@ export function portion({ start, end }: Pick<SelectionForm, "start" | "end">) {
   return portions.find((item) => item.start === start && item.end === end);
 }
 
-/** Says what a selection covers in the words of the entry's fields. */
 export function scope(predicates: PredicateForm[], fields: MappingField[] = []) {
   const names = fields.map(({ name }) => name);
   const views = fields.filter(({ role }) => role === "view").map(({ name }) => name);
@@ -104,7 +101,6 @@ export function scope(predicates: PredicateForm[], fields: MappingField[] = []) 
     .join(" \u00b7 ");
 }
 
-/** Says what a selection covers when only the statement is known. */
 export function coverage(selection: SelectionForm) {
   const { target, predicates, start, end } = selection;
   const covered = scope(predicates) || (target ? every(target) : "The entry itself");

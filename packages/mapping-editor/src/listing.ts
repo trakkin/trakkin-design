@@ -1,14 +1,12 @@
 import { fromStore, writable } from "svelte/store";
 import { positionGroups, type Group } from "./positions";
-import type { MappingEditorSource, MappingPart, MappingPosition, MappingPositions, MappingPositionView } from "./types";
+import type { MappingEditorSource, MappingPart, MappingPositions, MappingPositionView } from "./types";
 
 type Fetch = (cursor: string | null) => Promise<MappingPositions>;
 
 type Page = {
-  rows: MappingPosition[];
   groups: Group[];
   views: MappingPositionView[];
-  /** The view to show until a selection names one. */
   view: string;
   next: string | null;
   complete: boolean;
@@ -16,13 +14,12 @@ type Page = {
   failure: string;
 };
 
-/** The positions of one part of an entry, loaded page by page. */
 export class Listing {
   readonly #part: MappingPart;
   readonly #fetch: Fetch;
+  readonly #groups = new Map<string, Group>();
   readonly #page = fromStore(
     writable<Page>({
-      rows: [],
       groups: [],
       views: [],
       view: "",
@@ -44,7 +41,6 @@ export class Listing {
     return this.#page.current;
   }
 
-  /** Whether positions may still follow the ones listed so far. */
   get pending() {
     const { loading, next, failure } = this.page;
     return loading || next !== null || !!failure;
@@ -54,7 +50,6 @@ export class Listing {
     this.#change({ view });
   }
 
-  /** Loads the next page, or waits for the one that is loading. */
   more() {
     const { loading, next, failure } = this.page;
     if (!loading && !failure && next !== null) {
@@ -64,18 +59,17 @@ export class Listing {
     return this.#reading;
   }
 
-  /** A group with all of its positions, since the last one may go on past the loaded rows. */
+  // A page can end in the middle of a group. Load its remaining positions before editing it.
   async whole(key: string) {
     while (this.pending && !this.page.failure && this.page.groups.at(-1)?.key === key) await this.more();
-    return this.page.failure ? undefined : this.page.groups.find((group) => group.key === key);
+    return this.page.failure ? undefined : this.#groups.get(key);
   }
 
   async #read(cursor: string | null) {
     try {
-      const { views = [], next, complete, ...result } = await this.#fetch(cursor);
-      const rows = [...this.page.rows, ...result.rows];
-      const groups = positionGroups(rows, this.#part.fields, views.length > 0);
-      this.#change({ rows, groups, views, next, complete, loading: false });
+      const { views = this.page.views, next, complete, rows } = await this.#fetch(cursor);
+      const groups = positionGroups(rows, this.#part.fields, views.length > 0, this.#groups);
+      this.#change({ groups, views, next, complete, loading: false });
     } catch (cause) {
       const failure = cause instanceof Error ? cause.message : "Positions are unavailable.";
       this.#change({ failure, loading: false });
@@ -87,7 +81,6 @@ export class Listing {
   }
 }
 
-/** The listings that an editor has opened, so that both sides and both layouts share them. */
 export class Listings {
   readonly #source: () => MappingEditorSource;
   readonly #revision = fromStore(writable(0));

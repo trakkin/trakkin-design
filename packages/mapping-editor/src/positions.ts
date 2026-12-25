@@ -35,8 +35,12 @@ export function viewOptions(views: MappingPositionView[], fields: MappingField[]
   };
 }
 
-export function positionGroups(rows: MappingPosition[], fields: MappingField[], separateView: boolean) {
-  const groups = new Map<string, Group>();
+export function positionGroups(
+  rows: MappingPosition[],
+  fields: MappingField[],
+  separateView: boolean,
+  groups = new Map<string, Group>(),
+) {
   const ordered = orderedFields(fields);
   const names = ordered.map((field) => field.name);
   for (const row of rows) {
@@ -77,22 +81,21 @@ export function isChosen(pieces: PredicateForm[][], { values }: Position) {
   return pieces.some((piece) => piece.length > 0 && matches(piece, values));
 }
 
-/** Chooses exactly these positions of one group, and leaves what is chosen elsewhere as it was written. */
 export function choose(pieces: PredicateForm[][], groups: Group[], key: string, positions: Position[]) {
   const held = pieces.map((piece) =>
     groups.filter((group) => group.positions.some((position) => isChosen([piece], position))),
   );
+  // A predicate can span groups. Split it before replacing one group so the other selections survive.
+  const shared = pieces.filter((_, index) => held[index].length > 1);
   const next = groups.flatMap((group) => {
     if (group.key === key) return write(positions);
     const own = pieces.filter((_, index) => held[index].length === 1 && held[index][0] === group);
-    const shared = pieces.filter((_, index) => held[index].length > 1);
     return [...own, ...write(group.positions.filter((position) => isChosen(shared, position)))];
   });
   next.push(...pieces.filter((piece, index) => piece.length && !held[index].length));
   return next.length ? next : [[]];
 }
 
-/** Writes positions in order. Numbers join into ranges and sets, while a name always stands alone. */
 function write(positions: Position[]) {
   const runs: Position[][] = [];
   for (const position of positions) {
@@ -117,7 +120,6 @@ function number({ values, ordinal }: Position) {
   return whole(ordinal ? values[ordinal] : "");
 }
 
-/** How many positions a piece names. A range without an end has no limit. */
 export function extent(piece: PredicateForm[]) {
   return piece.reduce((total, item) => {
     if (item.kind === "exact") return total;

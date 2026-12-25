@@ -103,7 +103,7 @@ function notes(block: Block) {
   if (!listing || !part) return [[name, title(form.target) || "The entry itself"].filter(Boolean).join(" \u00b7 ")];
   if (listing.pending) return [];
   const extra = beyond.map((piece) => `${scope(piece, part.fields)} goes beyond this list.`);
-  if (!listing.page.rows.length) return ["No positions are listed. Use Edit by hand to enter them.", ...extra];
+  if (!listing.page.groups.length) return ["No positions are listed. Use Edit by hand to enter them.", ...extra];
   return listing.page.complete ? extra : [...extra, "This list may be incomplete."];
 }
 

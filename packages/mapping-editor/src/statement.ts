@@ -12,7 +12,6 @@ export function statementForm({ operator, left, right }: EditorForm): StatementF
   return { operator, left: spread(left), right: spread(right) };
 }
 
-/** Which of a side's entries a selection of the statement belongs to. */
 export function owner({ entries }: SideForm, selection: number) {
   return entries.flatMap(({ pieces }, index) => pieces.map(() => index))[selection];
 }
@@ -44,7 +43,6 @@ function gather({ mode, selections }: ExpressionForm, entries: Record<string, Ma
   };
 }
 
-/** Whether two selections choose from the same list of positions, so that one grid can show both. */
 function related(a: SelectionForm, b: SelectionForm, fields: MappingField[]) {
   const whole = [a, b].every(({ start, end }) => !start && !end);
   const views = fields.filter(({ role }) => role === "view");
@@ -58,7 +56,6 @@ function related(a: SelectionForm, b: SelectionForm, fields: MappingField[]) {
   );
 }
 
-/** Whether a selection comes after another in the source's order. Only numbers can tell that it doesn't. */
 function follows(before: SelectionForm, after: SelectionForm, fields: MappingField[]) {
   for (const role of ["segment", "ordinal"]) {
     for (const { name } of fields.filter((field) => field.role === role)) {

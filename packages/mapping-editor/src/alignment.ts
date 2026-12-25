@@ -1,11 +1,9 @@
-/** What a side covers, one after another. Without a limit, it goes on past the last unit. */
 export type Sequence = { units: { id: string; weight: number }[]; open: boolean };
 
 export type Pair = [left: string | undefined, right: string | undefined];
 
 export type Alignment = { pairs: Pair[]; unmatched: Set<string> };
 
-/** Pairs the units of both sides in order, where a heavier unit spans several lighter ones. */
 export function align(left: Sequence, right: Sequence): Alignment {
   const pairs: Pair[] = [];
   const sides = [left, right].map(({ units }) => ({ units, at: 0, rest: units[0].weight }));
@@ -25,7 +23,6 @@ export function align(left: Sequence, right: Sequence): Alignment {
   return { pairs, unmatched: new Set(left.open || right.open ? [] : [...spareLeft, ...spareRight]) };
 }
 
-/** Puts two lists beside each other so that paired items share a row and the rest keep their place around them. */
 export function lineUp<Item extends { id: string }>(left: Item[], right: Item[], pairs: Pair[]) {
   const rows: [left: Item | undefined, right: Item | undefined][] = [];
   const next = [0, 0];

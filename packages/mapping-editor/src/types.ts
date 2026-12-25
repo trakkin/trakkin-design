@@ -50,7 +50,6 @@ export type MappingPosition = {
   context: Record<string, string>;
   label: string;
   detail: string;
-  /** What the source calls the part that this position is in. */
   within?: string;
   note?: string;
 };
@@ -72,9 +71,7 @@ export type MappingCheck = {
 };
 
 export type MappingEditorSource = {
-  /** Where entries come from. Without `all`, a search stays within one of them. */
   sources?: { label: string; all?: string; items: { value: string; label: string }[] };
-  /** What a search starts with. */
   query?: string;
   search: (query: string, signal: AbortSignal, source?: string) => Promise<MappingEntry[]>;
   positions: (

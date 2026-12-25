@@ -1,24 +1,20 @@
 import type { Sequence } from "./alignment";
-import type { EntryForm, SideForm } from "./form";
+import { matches, type EntryForm, type SideForm } from "./form";
 import type { Listing, Listings } from "./listing";
-import { chosenView, extent, isChosen, type Group, type Position } from "./positions";
+import { chosenView, extent, type Group, type Position } from "./positions";
 import { unlisted } from "./reference";
 import type { MappingEntry, MappingPart, MappingPositionView, PredicateForm } from "./types";
 
-/** An entry on one side, with the list that its positions are chosen from. */
 export type Block = {
   id: string;
-  /** Tells entries on the same side apart, and is empty when there is only one. */
   name: string;
   form: EntryForm;
   entry: MappingEntry;
   part?: MappingPart;
-  /** The part in the first view, which knows about the others. */
   base?: Listing;
   view?: MappingPositionView;
   listing?: Listing;
   sections: Section[];
-  /** Pieces that name more than the loaded positions. */
   beyond: PredicateForm[][];
 };
 
@@ -50,24 +46,29 @@ function listed(id: string, form: EntryForm, entry: MappingEntry, listings: List
   const view = chosenView(views, pieces) ?? views.find(({ cursor }) => cursor === shown) ?? first;
   const listing = view === first ? base : listings.of(reference, part, view.cursor);
   const { groups, next } = listing.page;
+  const counts = pieces.map(() => 0);
   const sections = groups.map((group, at) => {
-    const cells = group.positions.map((position, index) => ({
-      id: `${id}-${at}-${index}`,
-      position,
-      chosen: isChosen(pieces, position),
-    }));
-    return { id: `${id}-${at}`, group, cells, chosen: cells.filter(({ chosen }) => chosen).length };
+    let chosen = 0;
+    const cells = group.positions.map((position, index) => {
+      let selected = false;
+      for (const [i, piece] of pieces.entries()) {
+        if (piece.length && matches(piece, position.values)) {
+          counts[i]++;
+          selected = true;
+        }
+      }
+      if (selected) chosen++;
+      return { id: `${id}-${at}-${index}`, position, chosen: selected };
+    });
+    return { id: `${id}-${at}`, group, cells, chosen };
   });
-  const positions = groups.flatMap((group) => group.positions);
-  const beyond = pieces.filter((piece) => {
-    const found = positions.filter((position) => isChosen([piece], position)).length;
+  const beyond = pieces.filter((piece, index) => {
     const size = extent(piece);
-    return piece.length && (size === Infinity ? !found || next !== null : found !== size);
+    return piece.length && (size === Infinity ? !counts[index] || next !== null : counts[index] !== size);
   });
   return { part, base, view, listing, sections, beyond };
 }
 
-/** What a side covers in order, unless it has none or the lists can't tell yet. */
 export function sequence({ mode, entries }: SideForm, blocks: Block[]): Sequence | undefined {
   const pieces = entries.flatMap((entry) => entry.pieces);
   if (mode === "collective" && pieces.length > 1) return undefined;

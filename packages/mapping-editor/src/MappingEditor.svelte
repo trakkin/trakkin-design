@@ -211,7 +211,6 @@ function choosePositions({ form, base, view }: Block, pieces: PredicateForm[][])
   form.pieces = pieces;
 }
 
-/** What the check says about a side's entries, one list for each. */
 function diagnosticsOf(side: "left" | "right") {
   return form[side].entries.map((_, index) =>
     (checked?.diagnostics ?? []).filter(

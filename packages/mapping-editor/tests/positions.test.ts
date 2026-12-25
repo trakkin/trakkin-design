@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { choose, chosenView, extent, isChosen, positionGroups, viewOptions } from "../src/positions";
-import type { Group } from "../src/positions";
+import { Listing } from "../src/listing";
+import { choose, chosenView, extent, isChosen, positionGroups, viewOptions, type Group } from "../src/positions";
 import type { MappingField, MappingPosition, PredicateForm } from "../src/types";
 
 const fields: MappingField[] = [
@@ -36,6 +36,26 @@ test("season headers and episode buttons follow field roles in both apps", () =>
   assert.equal(first.label, "order official · season 2 · episode 7");
   assert.equal(first.detail, "Pilot");
   assert.deepEqual(Object.keys(first.values), ["order", "season", "episode"]);
+});
+
+test("selecting a season includes episodes on the next page without loading later seasons", async () => {
+  const listing = new Listing({ target: "episode", fields }, null, async (cursor) => {
+    if (cursor === null) return { rows: [row({ season: "1", episode: "1" })], next: "more", complete: false };
+    assert.equal(cursor, "more");
+    return {
+      rows: [row({ season: "1", episode: "2" }), row({ season: "2", episode: "1" })],
+      next: "later",
+      complete: false,
+    };
+  });
+  await listing.more();
+  const first = listing.page.groups[0];
+  const season = await listing.whole(first.key);
+  assert.deepEqual(
+    season?.positions.map(({ text }) => text),
+    ["1", "2"],
+  );
+  assert.ok(listing.pending);
 });
 
 test("a group takes the name its source gives it", () => {
