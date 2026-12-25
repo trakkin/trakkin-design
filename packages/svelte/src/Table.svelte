@@ -6,13 +6,12 @@ type Props = Omit<HTMLTableAttributes, "children"> & {
   label: string;
   headings: Snippet;
   children: Snippet;
-  viewportClass?: string;
 };
 
-let { label, headings, children, viewportClass, class: className, ...attributes }: Props = $props();
+let { label, headings, children, class: className, ...attributes }: Props = $props();
 </script>
 
-<div class={["min-w-0 overflow-auto rounded-panel border border-border-subtle bg-surface-panel", viewportClass]}>
+<div class="min-w-0 overflow-auto rounded-panel border border-border-subtle bg-surface-panel">
   <table
     {...attributes}
     aria-label={label}

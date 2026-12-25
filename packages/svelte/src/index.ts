@@ -13,6 +13,7 @@ export type { FilterEditor, FilterHint, FilterStep, SearchField, SearchFilter } 
 export { default as FilterSwitch } from "./FilterSwitch.svelte";
 export type { IconComponent } from "./icon";
 export * from "./input";
+export { isShortcut } from "./keyboard";
 export { default as Inspector } from "./Inspector.svelte";
 export { default as LoadingState } from "./LoadingState.svelte";
 export { default as MediaArtwork, type ArtworkImage } from "./MediaArtwork.svelte";
@@ -30,5 +31,6 @@ export { default as Spinner } from "./Spinner.svelte";
 export { default as Switch } from "./Switch.svelte";
 export { default as Table } from "./Table.svelte";
 export * as Tabs from "./tabs";
+export { default as Trail, type Crumb } from "./Trail.svelte";
 export { default as UnavailableState } from "./UnavailableState.svelte";
 export * from "./workspace";

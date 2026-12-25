@@ -12,6 +12,7 @@ import X from "@lucide/svelte/icons/x";
 import { tick } from "svelte";
 import IconButton from "../button/IconButton.svelte";
 import Chip from "../chip/Chip.svelte";
+import { isShortcut } from "../keyboard";
 import Select from "../select/Select.svelte";
 import {
   previousStep,
@@ -26,7 +27,6 @@ import FilterOptions from "./FilterOptions.svelte";
 type Props = {
   label: string;
   placeholder: string;
-  submitLabel?: string;
   class?: string;
   text: string;
   maxlength?: number;
@@ -44,7 +44,6 @@ type Props = {
 let {
   label,
   placeholder,
-  submitLabel,
   class: className,
   text,
   maxlength,
@@ -107,21 +106,8 @@ function scrollFilters(event: WheelEvent) {
 }
 
 function shortcut(event: KeyboardEvent) {
-  if (
-    event.key !== "/" ||
-    event.isComposing ||
-    event.defaultPrevented ||
-    event.ctrlKey ||
-    event.metaKey ||
-    event.altKey
-  )
-    return;
+  if (event.key !== "/" || !isShortcut(event)) return;
   if (document.querySelector('[role="dialog"], [role="alertdialog"]')) return;
-  if (
-    event.target instanceof HTMLElement &&
-    (event.target.isContentEditable || event.target.closest("input, textarea, select, [role=combobox], [role=textbox]"))
-  )
-    return;
   event.preventDefault();
   input.focus();
 }
@@ -382,14 +368,6 @@ function keys(event: KeyboardEvent) {
         {/if}
       </div>
     </div>
-    {#if submitLabel}
-      <IconButton
-        class="h-auto min-w-7.5 self-stretch"
-        icon={Search}
-        label={submitLabel}
-        onclick={() => onsubmit()}
-      />
-    {/if}
   </div>
   {#if visible}
     <div class="menu-content @container absolute top-full left-0 mt-1.5 w-full max-w-lg">

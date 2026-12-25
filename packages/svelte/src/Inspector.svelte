@@ -4,10 +4,10 @@ import type { Snippet } from "svelte";
 import { MediaQuery } from "svelte/reactivity";
 import IconButton from "./button/IconButton.svelte";
 import * as Dialog from "./dialog";
+import { isShortcut } from "./keyboard";
 
 type Props = {
   title: string;
-  closeLabel?: string;
   onclose: () => void;
   flush?: boolean;
   ref?: HTMLElement;
@@ -16,26 +16,12 @@ type Props = {
   footer?: Snippet;
 };
 
-let {
-  title,
-  closeLabel = "Close details",
-  onclose,
-  flush = false,
-  ref = $bindable(),
-  children,
-  actions,
-  footer,
-}: Props = $props();
+let { title, onclose, flush = false, ref = $bindable(), children, actions, footer }: Props = $props();
 
 const wide = new MediaQuery("min-width: 80rem");
 
 function escape(event: KeyboardEvent) {
-  if (!wide.current || event.defaultPrevented || event.isComposing || event.key !== "Escape") return;
-  if (
-    event.target instanceof HTMLElement &&
-    (event.target.isContentEditable || event.target.closest("input, textarea, select, [role=combobox]"))
-  )
-    return;
+  if (!wide.current || event.key !== "Escape" || !isShortcut(event)) return;
   event.preventDefault();
   onclose();
 }
@@ -75,7 +61,7 @@ function escape(event: KeyboardEvent) {
         {@render actions?.()}
         <IconButton
           size="sm"
-          label={closeLabel}
+          label="Close details"
           onclick={onclose}
           icon={X}
         />
@@ -93,7 +79,7 @@ function escape(event: KeyboardEvent) {
     <Dialog.Drawer aria-describedby={undefined}>
       <Dialog.Header
         {title}
-        {closeLabel}
+        closeLabel="Close details"
         {onclose}
         {actions}
       />
