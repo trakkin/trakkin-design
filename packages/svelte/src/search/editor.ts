@@ -28,7 +28,6 @@ export type FilterEditor<F extends SearchField> = {
   filterLabel: (condition: SearchFilter<F>, fields: F[]) => string;
   editInput: (condition: SearchFilter<F>) => string;
   placeholder: (step: FilterStep<F>) => string;
-  fieldId?: (field: F) => string;
   icon?: (group: F["group"]) => IconComponent;
   groupLabel?: (group: F["group"]) => string;
   helpText?: (step: FilterStep<F>) => string;

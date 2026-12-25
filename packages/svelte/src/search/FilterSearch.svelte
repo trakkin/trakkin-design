@@ -87,7 +87,6 @@ const choices = $derived(open && fields && !disabled ? editor.suggestions(fields
 const visible = $derived(open && !disabled && (!!step || !text || choices.length > 0));
 const selected = $derived(active < 0 && step && term && choices.length ? 0 : active);
 const groupLabel = (group: F["group"]) => editor.groupLabel?.(group) ?? group;
-const fieldId = (field: F) => editor.fieldId?.(field) ?? field.name;
 
 $effect(() => {
   void applied;
@@ -174,8 +173,8 @@ function choose(hint: FilterHint<F>) {
   try {
     const next = hint.choose();
     if ("values" in next) {
-      const updated = new Map(applied.map((item) => [fieldId(item.field), item]));
-      updated.set(fieldId(next.field), next);
+      const updated = new Map(applied.map((item) => [item.field.name, item]));
+      updated.set(next.field.name, next);
       if (replaceTitle) oninput("");
       commit([...updated.values()]);
       close();
@@ -259,7 +258,7 @@ function keys(event: KeyboardEvent) {
           onValueChange={(mode) => commit(applied, mode === "any" ? "any" : "all")}
         />
       {/if}
-      {#each applied as condition (fieldId(condition.field))}
+      {#each applied as condition (condition.field.name)}
         {const name = $derived(editor.filterLabel(condition, fields ?? []))}
         {const Icon = $derived(editor.icon?.(condition.field.group) ?? Tags)}
         <Chip
