@@ -1,4 +1,5 @@
 import { sentenceLabel } from "@trakkin/svelte/format";
+import { entryItself } from "./reference";
 import type { Composition, MappingField, Operator, PredicateForm, SelectionForm } from "./types";
 
 export type EntryForm = Omit<SelectionForm, "predicates"> & { pieces: PredicateForm[][] };
@@ -106,7 +107,7 @@ export function scope(predicates: PredicateForm[], fields: MappingField[] = []) 
 
 export function coverage(selection: SelectionForm) {
   const { target, predicates, start, end } = selection;
-  const covered = scope(predicates) || (target ? every(target) : "The entry itself");
+  const covered = scope(predicates) || (target ? every(target) : entryItself);
   if (!start && !end) return covered;
   return `${covered} \u00b7 ${portion(selection)?.label ?? `${start || 0}\u2013${end || 1}`}`;
 }

@@ -1,5 +1,7 @@
 import type { MappingEntry } from "./types";
 
+export const entryItself = "The entry itself";
+
 export function splitReference(reference: string) {
   const separator = reference.indexOf("://");
   return separator < 0

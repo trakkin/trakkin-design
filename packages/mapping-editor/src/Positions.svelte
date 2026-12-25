@@ -1,12 +1,13 @@
 <script lang="ts">
 import ChevronDown from "@lucide/svelte/icons/chevron-down";
 import { Button, Checkbox, Notice, SectionHeading, Spinner, Tabs } from "@trakkin/svelte";
-import { sentenceLabel } from "@trakkin/svelte/format";
+import { joined, sentenceLabel } from "@trakkin/svelte/format";
 import { tick } from "svelte";
 import { lineUp, type Alignment } from "./alignment";
 import type { Block, Cell, Section } from "./blocks";
 import { every, isSet, scope } from "./form";
 import { choose, isChosen, type Position } from "./positions";
+import { entryItself } from "./reference";
 import type { PredicateForm } from "./types";
 
 export type Layout = "grid" | "list";
@@ -101,8 +102,7 @@ function items(blocks: Block[]) {
 function notes(block: Block) {
   const { name, form, part, listing, beyond } = block;
   if (!form.reference) return ["No entry chosen."];
-  if (!listing || !part)
-    return [[name, sentenceLabel(form.target) || "The entry itself"].filter(Boolean).join(" \u00b7 ")];
+  if (!listing || !part) return [joined(name, sentenceLabel(form.target) || entryItself)];
   if (listing.pending) return [];
   const extra = beyond.map((piece) => `${scope(piece, part.fields)} goes beyond this list.`);
   if (!listing.page.groups.length) return ["No positions are listed. Use Edit by hand to enter them.", ...extra];
@@ -131,7 +131,7 @@ function handlers(block: Block, section: Section, index: number) {
   return {
     type: "button",
     "aria-pressed": chosen,
-    "aria-label": [position.label, position.detail, position.note].filter(Boolean).join(" \u00b7 "),
+    "aria-label": joined(position.label, position.detail, position.note),
     disabled: isDisabled(block, position),
     onfocus: () => (pointed = id),
     onclick: (event: MouseEvent) => {
@@ -391,7 +391,7 @@ function more(block: Block) {
         <span class="ml-auto shrink-0 text-text-muted tabular-nums @max-xl:hidden">{position.note}</span>
       {/if}
     {:else if id}
-      The entry itself
+      {entryItself}
     {:else if alignment?.unmatched.has(pointed)}
       <span class="text-warning">No match</span>
     {/if}

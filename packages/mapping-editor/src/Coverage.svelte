@@ -6,6 +6,7 @@ import type { Block } from "./blocks";
 import Conditions from "./Conditions.svelte";
 import { portion, type EntryForm } from "./form";
 import { viewOptions } from "./positions";
+import { entryItself } from "./reference";
 
 type Props = { form: EntryForm; block: Block };
 
@@ -38,7 +39,7 @@ function chooseView(cursor: string) {
       ariaLabel="Part"
       value={naming ? "*other" : form.target || "*entry"}
       items={[
-        { value: "*entry", label: "The entry itself" },
+        { value: "*entry", label: entryItself },
         ...entry.parts.map(({ target }) => ({ value: target, label: sentenceLabel(target) })),
         { value: "*other", label: "Other part" },
       ]}

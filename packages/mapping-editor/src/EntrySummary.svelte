@@ -1,6 +1,7 @@
 <script lang="ts">
 import Image from "@lucide/svelte/icons/image";
 import { MediaArtwork } from "@trakkin/svelte";
+import { joined } from "@trakkin/svelte/format";
 import { splitReference } from "./reference";
 import type { MappingEntry } from "./types";
 
@@ -9,7 +10,7 @@ type Props = { entry: MappingEntry; linked?: boolean };
 let { entry, linked = false }: Props = $props();
 
 const heading = $derived(entry.title || entry.reference);
-const about = $derived([entry.source?.name, entry.detail].filter(Boolean).join(" \u00b7 "));
+const about = $derived(joined(entry.source?.name, entry.detail));
 const id = $derived(entry.source ? splitReference(entry.reference).id : entry.reference);
 </script>
 
