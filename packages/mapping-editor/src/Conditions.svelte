@@ -1,7 +1,8 @@
 <script lang="ts">
 import Plus from "@lucide/svelte/icons/plus";
 import { IconButton, Select, TextInput } from "@trakkin/svelte";
-import { portion, portions, predicate, title, type EntryForm } from "./form";
+import { sentenceLabel } from "@trakkin/svelte/format";
+import { portion, portions, predicate, type EntryForm } from "./form";
 import { orderedFields } from "./positions";
 import type { MappingField, PredicateForm } from "./types";
 
@@ -53,11 +54,11 @@ function setPortion(value: string) {
         {#each names as name (name)}
           {const current = $derived(piece.find((item) => item.name === name))}
           <div class={row}>
-            <span class="truncate">{title(name)}</span>
+            <span class="truncate">{sentenceLabel(name)}</span>
             <div class="control-group">
               <Select
                 class={current ? "w-24 shrink-0" : "grow"}
-                ariaLabel={`${title(name)} match`}
+                ariaLabel={`${sentenceLabel(name)} match`}
                 value={current?.kind ?? "any"}
                 items={[
                   { label: "Any", value: "any" },
@@ -69,7 +70,7 @@ function setPortion(value: string) {
               />
               {#if current?.kind === "exact"}
                 <TextInput
-                  aria-label={title(name)}
+                  aria-label={sentenceLabel(name)}
                   bind:value={current.value}
                 />
               {:else if current?.kind === "range"}
@@ -85,7 +86,7 @@ function setPortion(value: string) {
                 />
               {:else if current?.kind === "set"}
                 <TextInput
-                  aria-label={title(name)}
+                  aria-label={sentenceLabel(name)}
                   placeholder="1, 2, 5"
                   value={current.values.join(", ")}
                   oninput={(event) =>

@@ -1,4 +1,5 @@
-import { matches, title, whole } from "./form";
+import { sentenceLabel } from "@trakkin/svelte/format";
+import { matches, whole } from "./form";
 import type { MappingField, MappingPosition, MappingPositionView, PredicateForm } from "./types";
 
 export type Position = {
@@ -22,14 +23,14 @@ export function viewOptions(views: MappingPositionView[], fields: MappingField[]
   const names = fields.filter(({ role }) => role === "view").map(({ name }) => name);
   const single = names.length === 1 ? names[0] : undefined;
   return {
-    label: single ? title(single) : "View",
+    label: single ? sentenceLabel(single) : "View",
     items: views.map(({ context, cursor }) => ({
       value: cursor,
       label:
         single && context[single]
-          ? `${title(context[single])} ${single}`
+          ? `${sentenceLabel(context[single])} ${single}`
           : Object.entries(context)
-              .map(([name, value]) => `${title(name)} ${value}`)
+              .map(([name, value]) => `${sentenceLabel(name)} ${value}`)
               .join(" \u00b7 "),
     })),
   };
@@ -56,7 +57,7 @@ export function positionGroups(
     const key = JSON.stringify(segments.map(({ name }) => [name, values[name]]));
     let group = groups.get(key);
     if (!group) {
-      const label = segments.map(({ name }) => `${title(name)} ${values[name]}`).join(" \u00b7 ");
+      const label = segments.map(({ name }) => `${sentenceLabel(name)} ${values[name]}`).join(" \u00b7 ");
       group = { key, label: (compact && row.within) || label, positions: [] };
       groups.set(key, group);
     }

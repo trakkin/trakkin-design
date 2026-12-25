@@ -1,10 +1,11 @@
 <script lang="ts">
 import ChevronDown from "@lucide/svelte/icons/chevron-down";
 import { Button, Checkbox, Notice, SectionHeading, Spinner, Tabs } from "@trakkin/svelte";
+import { sentenceLabel } from "@trakkin/svelte/format";
 import { tick } from "svelte";
 import { lineUp, type Alignment } from "./alignment";
 import type { Block, Cell, Section } from "./blocks";
-import { every, isSet, scope, title } from "./form";
+import { every, isSet, scope } from "./form";
 import { choose, isChosen, type Position } from "./positions";
 import type { PredicateForm } from "./types";
 
@@ -100,7 +101,8 @@ function items(blocks: Block[]) {
 function notes(block: Block) {
   const { name, form, part, listing, beyond } = block;
   if (!form.reference) return ["No entry chosen."];
-  if (!listing || !part) return [[name, title(form.target) || "The entry itself"].filter(Boolean).join(" \u00b7 ")];
+  if (!listing || !part)
+    return [[name, sentenceLabel(form.target) || "The entry itself"].filter(Boolean).join(" \u00b7 ")];
   if (listing.pending) return [];
   const extra = beyond.map((piece) => `${scope(piece, part.fields)} goes beyond this list.`);
   if (!listing.page.groups.length) return ["No positions are listed. Use Edit by hand to enter them.", ...extra];

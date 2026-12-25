@@ -1,3 +1,4 @@
+import { sentenceLabel } from "@trakkin/svelte/format";
 import type { Composition, MappingField, Operator, PredicateForm, SelectionForm } from "./types";
 
 export type EntryForm = Omit<SelectionForm, "predicates"> & { pieces: PredicateForm[][] };
@@ -96,7 +97,9 @@ export function scope(predicates: PredicateForm[], fields: MappingField[] = []) 
   return predicates
     .toSorted((a, b) => place(a) - place(b))
     .map((item) =>
-      views.includes(item.name) ? `${title(values(item))} ${item.name}` : `${title(item.name)} ${values(item)}`,
+      views.includes(item.name)
+        ? `${sentenceLabel(values(item))} ${item.name}`
+        : `${sentenceLabel(item.name)} ${values(item)}`,
     )
     .join(" \u00b7 ");
 }
@@ -110,10 +113,6 @@ export function coverage(selection: SelectionForm) {
 
 export function every(target: string) {
   return `Every ${target.replaceAll("_", " ")}`;
-}
-
-export function title(name: string) {
-  return name.charAt(0).toUpperCase() + name.slice(1).replaceAll("_", " ");
 }
 
 function values(item: PredicateForm) {

@@ -1,9 +1,10 @@
 <script lang="ts">
 import SlidersHorizontal from "@lucide/svelte/icons/sliders-horizontal";
 import { IconButton, Select } from "@trakkin/svelte";
+import { sentenceLabel } from "@trakkin/svelte/format";
 import type { Block } from "./blocks";
 import Conditions from "./Conditions.svelte";
-import { portion, title, type EntryForm } from "./form";
+import { portion, type EntryForm } from "./form";
 import { viewOptions } from "./positions";
 
 type Props = { form: EntryForm; block: Block };
@@ -38,7 +39,7 @@ function chooseView(cursor: string) {
       value={naming ? "*other" : form.target || "*entry"}
       items={[
         { value: "*entry", label: "The entry itself" },
-        ...entry.parts.map(({ target }) => ({ value: target, label: title(target) })),
+        ...entry.parts.map(({ target }) => ({ value: target, label: sentenceLabel(target) })),
         { value: "*other", label: "Other part" },
       ]}
       onValueChange={choosePart}
