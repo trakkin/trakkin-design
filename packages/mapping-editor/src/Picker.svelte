@@ -2,7 +2,7 @@
 import { Dialog, LoadingState, Notice, SectionHeading, Select, TextInput } from "@trakkin/svelte";
 import { useEditorSource } from "./context";
 import EntrySummary from "./EntrySummary.svelte";
-import { pastedReference, unlisted } from "./reference";
+import { pastedReference, splitReference, unlisted } from "./reference";
 import type { MappingEntry } from "./types";
 
 type Props = { recent: MappingEntry[]; onpick: (entry: MappingEntry) => void; onclose: () => void };
@@ -61,7 +61,7 @@ function pick(entry: MappingEntry) {
 
 function identifiers(entry: MappingEntry) {
   const all = entry.identifiers ?? [];
-  const namespace = (reference: string) => reference.split("://")[0] ?? reference;
+  const namespace = (reference: string) => splitReference(reference).namespace;
   return all.map(({ reference }) => {
     const shared = all.filter((other) => namespace(other.reference) === namespace(reference)).length > 1;
     return { value: reference, label: "via " + (shared ? reference : namespace(reference)) };

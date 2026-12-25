@@ -1,5 +1,12 @@
 import type { MappingEntry } from "./types";
 
+export function splitReference(reference: string) {
+  const separator = reference.indexOf("://");
+  return separator < 0
+    ? { namespace: "", id: reference }
+    : { namespace: reference.slice(0, separator), id: reference.slice(separator + 3) };
+}
+
 export function pastedReference(value: string) {
   let reference = value.trim();
   if (reference.startsWith('"')) {
@@ -10,13 +17,10 @@ export function pastedReference(value: string) {
     }
   }
   if (typeof reference !== "string") return null;
-  const separator = reference.indexOf("://");
-  const namespace = reference.slice(0, separator);
-  const opaque = reference.slice(separator + 3);
-  return separator > 0 &&
-    /^[a-z][a-z0-9._-]*$/.test(namespace) &&
-    opaque &&
-    !/[\p{Cc}\p{Cs}]/u.test(opaque) &&
+  const { namespace, id } = splitReference(reference);
+  return /^[a-z][a-z0-9._-]*$/.test(namespace) &&
+    id &&
+    !/[\p{Cc}\p{Cs}]/u.test(id) &&
     new TextEncoder().encode(reference).length <= 4096
     ? reference
     : null;

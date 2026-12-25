@@ -30,6 +30,10 @@ export const relations: { value: Operator; label: string; description: string }[
   },
 ];
 
+export function relationLabel(operator: string) {
+  return relations.find(({ value }) => value === operator)?.label ?? operator;
+}
+
 export const groupings: { value: SideForm["mode"]; label: string; description: string }[] = [
   { value: "ordered", label: "In order", description: "Entries follow one another, top to bottom." },
   { value: "collective", label: "Together", description: "Together the entries cover the same content." },

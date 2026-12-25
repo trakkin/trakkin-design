@@ -132,14 +132,6 @@ $effect(() => {
 });
 
 $effect(() => {
-  if (open) expansion.write(expanded);
-});
-
-$effect(() => {
-  if (open) arrangement.write(layout);
-});
-
-$effect(() => {
   const input = { text: comment + text, form: guided ? statementForm($state.snapshot(form)) : null };
   const active = open && ready;
   problem = "";
@@ -239,7 +231,7 @@ function close() {
   <Dialog.Content
     size="wide"
     expandable
-    bind:expanded
+    bind:expanded={() => expanded, (value) => expansion.write((expanded = value))}
     interactOutsideBehavior="ignore"
     escapeKeydownBehavior={busy ? "ignore" : "close"}
   >
@@ -323,7 +315,7 @@ function close() {
               {left}
               {right}
               {alignment}
-              bind:layout
+              bind:layout={() => layout, (value) => arrangement.write((layout = value))}
               onchoose={choosePositions}
               onretry={() => listings.clear()}
             />
