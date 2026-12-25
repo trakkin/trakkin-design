@@ -4,7 +4,7 @@ import { Button, Checkbox, Notice, SectionHeading, Spinner, Tabs } from "@trakki
 import { tick } from "svelte";
 import { lineUp, type Alignment } from "./alignment";
 import type { Block, Cell, Section } from "./blocks";
-import { isSet, scope, title } from "./form";
+import { every, isSet, scope, title } from "./form";
 import { choose, isChosen, type Position } from "./positions";
 import type { PredicateForm } from "./types";
 
@@ -79,7 +79,7 @@ function flip(block: Block, section: Section) {
 }
 
 function label({ name, form }: Block, { group }: Section) {
-  return group.label || name || `Every ${form.target.replaceAll("_", " ")}`;
+  return group.label || name || every(form.target);
 }
 
 function isTitled({ name, part, sections }: Block) {

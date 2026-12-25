@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { complete, emptyForm, matches, scope } from "../src/form";
-import type { MappingField, PredicateForm } from "../src/types";
+import { complete, coverage, emptyForm, matches, scope } from "../src/form";
+import type { MappingField, PredicateForm, SelectionForm } from "../src/types";
 
 test("a form is complete once every entry is chosen, and so are the positions of its part", () => {
   const form = emptyForm();
@@ -48,4 +48,16 @@ test("a selection is described in the order of the entry's fields, views last", 
     ),
     "Volume 3 \u00b7 Chapter 1+ \u00b7 Group a, b \u00b7 Official order",
   );
+});
+
+test("a selection without conditions covers the entry itself or every position of its part", () => {
+  const selection: SelectionForm = { reference: "a://1", target: "", predicates: [], start: "", end: "", weight: "" };
+  const chapter = { ...selection, target: "chapter" };
+  assert.equal(coverage(selection), "The entry itself");
+  assert.equal(coverage(chapter), "Every chapter");
+  assert.equal(
+    coverage({ ...chapter, predicates: [{ name: "chapter", kind: "exact", value: "4" }], end: "1/2", start: "0" }),
+    "Chapter 4 \u00b7 First half",
+  );
+  assert.equal(coverage({ ...selection, start: "1/3" }), "The entry itself \u00b7 1/3\u20131");
 });

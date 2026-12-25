@@ -82,7 +82,7 @@ export function matches(predicates: PredicateForm[], values: Record<string, stri
   });
 }
 
-export function portion({ start, end }: EntryForm) {
+export function portion({ start, end }: Pick<SelectionForm, "start" | "end">) {
   return portions.find((item) => item.start === start && item.end === end);
 }
 
@@ -98,6 +98,18 @@ export function scope(predicates: PredicateForm[], fields: MappingField[] = []) 
       views.includes(item.name) ? `${title(values(item))} ${item.name}` : `${title(item.name)} ${values(item)}`,
     )
     .join(" \u00b7 ");
+}
+
+/** Says what a selection covers when only the statement is known. */
+export function coverage(selection: SelectionForm) {
+  const { target, predicates, start, end } = selection;
+  const covered = scope(predicates) || (target ? every(target) : "The entry itself");
+  if (!start && !end) return covered;
+  return `${covered} \u00b7 ${portion(selection)?.label ?? `${start || 0}\u2013${end || 1}`}`;
+}
+
+export function every(target: string) {
+  return `Every ${target.replaceAll("_", " ")}`;
 }
 
 export function title(name: string) {
