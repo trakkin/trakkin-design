@@ -16,7 +16,7 @@ import "./consumer.css";
   brand={{ name: "Trakkin", icon: favicon }}
   formatTitle={(title) => `Trakkin · ${title}`}
   navigation={[]}
-  onnavigate={() => {}}
+  pathname="/"
 >
   {#snippet sidebarFooter()}{/snippet}
   <PageFrame title="Library">

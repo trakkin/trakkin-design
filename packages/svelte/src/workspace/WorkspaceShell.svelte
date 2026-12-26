@@ -19,8 +19,7 @@ type Props = {
   brand: Brand;
   formatTitle: (title: string) => string;
   navigation: readonly NavigationItem[];
-  current?: string;
-  onnavigate: (href: string) => void;
+  pathname: string;
   sidebarActions?: Snippet;
   sidebarTools?: Snippet;
   sidebarFooter: Snippet;
@@ -35,8 +34,7 @@ let {
   brand,
   formatTitle,
   navigation,
-  current,
-  onnavigate,
+  pathname,
   sidebarActions,
   sidebarTools,
   sidebarFooter,
@@ -47,6 +45,8 @@ let {
   children,
 }: Props = $props();
 
+const current = $derived(navigation.find(({ href }) => pathname === href || pathname.startsWith(href + "/")));
+
 provideWorkspace({
   get scrollable() {
     return scrollable;
@@ -55,9 +55,15 @@ provideWorkspace({
 });
 </script>
 
-{#snippet badge(count = 0)}
-  {#if count}
-    <span class="ml-auto rounded-full bg-white/8 px-1.5 text-meta text-text-secondary tabular-nums">{count}</span>
+{#snippet navigationLabel(item: NavigationItem)}
+  <item.icon
+    aria-hidden="true"
+    class={item === current ? "text-accent" : "lg:text-text-muted"}
+    size={14}
+  />
+  <span>{item.label}</span>
+  {#if item.count}
+    <span class="ml-auto rounded-full bg-white/8 px-1.5 text-meta text-text-secondary tabular-nums">{item.count}</span>
   {/if}
 {/snippet}
 
@@ -83,7 +89,7 @@ provideWorkspace({
         class="mt-4 min-h-0 flex-1 space-y-1 overflow-y-auto"
       >
         {#each navigation as item (item.href)}
-          {const active = $derived(current === item.href)}
+          {const active = $derived(current === item)}
           <a
             href={item.href}
             aria-current={active ? "page" : undefined}
@@ -100,13 +106,7 @@ provideWorkspace({
                 class="absolute top-2 bottom-2 left-0 w-0.5 rounded-full bg-accent"
               ></span>
             {/if}
-            <item.icon
-              aria-hidden="true"
-              class={active ? "text-accent" : "text-text-muted"}
-              size={14}
-            />
-            <span>{item.label}</span>
-            {@render badge(item.count)}
+            {@render navigationLabel(item)}
           </a>
         {/each}
       </nav>
@@ -144,19 +144,19 @@ provideWorkspace({
               </p>
             {/if}
             {#each navigation as item (item.href)}
-              {const active = $derived(current === item.href)}
+              {const active = $derived(current === item)}
               <DropdownMenu.Item
                 aria-current={active ? "page" : undefined}
                 class={["min-h-(--control-height-md)", active && "bg-white/6 text-text-primary"]}
-                onSelect={() => onnavigate(item.href)}
               >
-                <item.icon
-                  size={14}
-                  aria-hidden="true"
-                  class={active ? "text-accent" : undefined}
-                />
-                <span>{item.label}</span>
-                {@render badge(item.count)}
+                {#snippet child({ props })}
+                  <a
+                    {...props}
+                    href={item.href}
+                  >
+                    {@render navigationLabel(item)}
+                  </a>
+                {/snippet}
               </DropdownMenu.Item>
             {/each}
           </DropdownMenu.Content>
