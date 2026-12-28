@@ -2,9 +2,19 @@ import type { FilterField, SearchFilter } from "./editor";
 
 type FilterLimits = { fields: number; values: number; bytes: number };
 
+type Condition = { field: string; op: string; values: string[] };
+
 type Match = "all" | "any";
 
 type Query<F extends FilterField> = { filters: SearchFilter<F>[]; match: Match };
+
+function serialize(filters: Condition[], match: Match) {
+  return JSON.stringify({ match: filters.length > 1 ? match : "all", filters });
+}
+
+export function filterBy(field: string, op: string, ...values: string[]) {
+  return serialize([{ field, op, values }], "all");
+}
 
 function withinLimits(raw: string, filters: { values: string[] }[], limits: FilterLimits) {
   return (
@@ -16,10 +26,10 @@ function withinLimits(raw: string, filters: { values: string[] }[], limits: Filt
 
 export function encodeFilters<F extends FilterField>(filters: SearchFilter<F>[], match: Match, limits: FilterLimits) {
   if (!filters.length) return "";
-  const raw = JSON.stringify({
-    match: filters.length > 1 ? match : "all",
-    filters: filters.map(({ field, operator, values }) => ({ field: field.name, op: operator.name, values })),
-  });
+  const raw = serialize(
+    filters.map(({ field, operator, values }) => ({ field: field.name, op: operator.name, values })),
+    match,
+  );
   if (!withinLimits(raw, filters, limits)) throw new Error("Shorten your filters or remove some values.");
   return raw;
 }

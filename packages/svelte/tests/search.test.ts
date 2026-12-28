@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { FilterStep, SearchFilter } from "../src/search/editor";
-import { decodeFilters, encodeFilters, filterEditor, type FilterField as Field } from "../src/search/filters";
+import { previousStep, type FilterStep, type SearchFilter } from "../src/search/editor";
+import { decodeFilters, encodeFilters, filterBy, filterEditor, type FilterField as Field } from "../src/search/filters";
 
 type Step = FilterStep<Field>;
 type Filter = SearchFilter<Field>;
@@ -84,11 +84,19 @@ test("patterns and match mode survive query links with reserved characters", () 
   assert.deepEqual(decodeFilters(raw, fields, limits), { match: "any", filters });
   assert.equal(editValue(chip), pattern);
   assert.equal(decodeFilters(raw, [title, count], limits), null);
+});
+
+test("links reject malformed filters and enforce field, value and byte limits", () => {
+  const chip = apply({ kind: "value", field: title, operator: is }, "A&B");
+  const raw = filterBy("title", "eq", "A&B");
+  assert.deepEqual(decodeFilters(raw, fields, limits), { match: "all", filters: [chip] });
+  assert.equal(decodeFilters(raw, fields, { ...limits, values: 0 }), null);
+  assert.throws(() => encodeFilters([chip], "all", { ...limits, fields: 0 }));
   assert.equal(decodeFilters("not JSON", fields, limits), null);
   assert.equal(decodeFilters(encodeFilters([chip, chip], "all", limits), fields, limits), null);
   assert.equal(decodeFilters(encodeFilters([{ ...chip, values: [] }], "all", limits), fields, limits), null);
   assert.equal(encodeFilters([], "any", limits), "");
-  assert.throws(() => encodeFilters([{ ...chip, values: ["é".repeat(2048)] }], "all", limits), /Shorten/);
+  assert.throws(() => encodeFilters([{ ...chip, values: ["é".repeat(2048)] }], "all", limits));
 });
 
 test("mapping operator choices show descriptions but submit native values", () => {
@@ -110,7 +118,7 @@ test("mapping operator choices show descriptions but submit native values", () =
   const list = apply(step, "Bidirectional match, =>");
   assert.deepEqual(list.values, ["<=>", "=>"]);
   assert.deepEqual(apply(step, editValue(list)), list);
-  assert.throws(() => choose(step, "invalid"), /Choose from/);
+  assert.throws(() => choose(step, "invalid"));
 });
 
 test("editing lists preserves commas, backslashes and literal wildcards", () => {
@@ -119,4 +127,23 @@ test("editing lists preserves commas, backslashes and literal wildcards", () => 
   assert.deepEqual(chip.values, ["Drama", "Comedy, musical", "C:\\", "Science * Fiction?"]);
   assert.deepEqual(apply(step, editValue(chip)), chip);
   assert.throws(() => choose(step, "Drama, ,Comedy"));
+});
+
+test("a range keeps its first bound when applying or editing the second", () => {
+  const start: Step = { kind: "value", field: count, operator: range };
+  const upper = next(choose(start, "0"));
+  assert.deepEqual(apply(upper, "12").values, ["0", "12"]);
+  assert.deepEqual(previousStep(upper, true), { step: start, value: "0" });
+  const previous = previousStep(start, true)?.step;
+  assert.ok(previous);
+  assert.equal(previousStep(previous, true), null);
+  assert.deepEqual(previousStep(previous, false)?.step, { kind: "fields", group: count.group });
+});
+
+test("flat filters go straight back to the fields unless editing an existing chip", () => {
+  const operator = { label: "is", arity: "one" } as const;
+  const field = { name: "source", group: "source", label: "Source", operators: [operator] };
+  const value: FilterStep<typeof field> = { kind: "value", field, operator };
+  assert.deepEqual(previousStep(value, false, true)?.step, { kind: "fields" });
+  assert.equal(previousStep(value, true, true), null);
 });

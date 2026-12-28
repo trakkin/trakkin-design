@@ -2,7 +2,7 @@ import { sentenceLabel } from "../format";
 import type { FilterEditor, FilterField, FilterHint, FilterStep, SearchFilter } from "./editor";
 
 export type { FilterField } from "./editor";
-export { decodeFilters, encodeFilters } from "./query";
+export { decodeFilters, encodeFilters, filterBy } from "./query";
 
 type Options<F extends FilterField> = Pick<FilterEditor<F>, "icon" | "groupLabel"> & {
   parseValue: (type: F["valueType"], input: string) => string;
