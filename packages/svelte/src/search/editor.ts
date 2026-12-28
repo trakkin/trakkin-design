@@ -7,6 +7,13 @@ export type SearchField = {
   operators: { label: string; arity: "none" | "one" | "pair" | "list"; hint?: string | null }[];
 };
 
+export type FilterField = Omit<SearchField, "operators"> & {
+  valueType: string;
+  options: { label: string; value: string }[];
+  restricted?: boolean;
+  operators: (SearchField["operators"][number] & { name: string; suggest?: boolean })[];
+};
+
 export type SearchFilter<F extends SearchField> = { field: F; operator: F["operators"][number]; values: string[] };
 
 export type FilterStep<F extends SearchField> =
