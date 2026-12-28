@@ -15,6 +15,7 @@
     },
     "./filters": "./src/search/filters.ts",
     "./format": "./src/format.ts",
+    "./polling": "./src/polling.ts",
     "./preferences": "./src/preferences.ts",
     "./styles.css": "./styles.css"
   },
