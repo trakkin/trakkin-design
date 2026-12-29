@@ -1,6 +1,11 @@
 <script lang="ts">
+import Check from "@lucide/svelte/icons/check";
+import CircleAlert from "@lucide/svelte/icons/circle-alert";
+import Info from "@lucide/svelte/icons/info";
+import TriangleAlert from "@lucide/svelte/icons/triangle-alert";
 import type { Snippet } from "svelte";
 import type { HTMLAttributes } from "svelte/elements";
+import type { IconComponent } from "../icon";
 import type { ControlSize } from "../input/styles";
 import { type ChipTone, chipTones } from "./styles";
 
@@ -14,31 +19,41 @@ type Props = Omit<HTMLAttributes<HTMLSpanElement>, "children"> & {
 };
 
 const sizes: Record<ChipSize, string> = {
-  inline: "h-[1lh] gap-1 rounded-sm px-1.5 text-[11px]",
-  xs: "gap-1 rounded-[5px] px-1.5 text-meta",
-  sm: "gap-1 rounded-control px-1.5 text-[12px]",
-  md: "gap-1.5 rounded-control px-2 text-label",
-  lg: "gap-1.5 rounded-lg px-2.5 text-body",
+  inline: "h-5 gap-1 rounded-[5px] px-1.5 text-[11px]",
+  xs: "h-5.5 gap-1 rounded-[5px] px-1.5 text-meta",
+  sm: "h-6 gap-1.5 rounded-control px-2 text-meta",
+  md: "h-7 gap-1.5 rounded-control px-2.5 text-label",
+  lg: "h-8 gap-2 rounded-lg px-3 text-body",
+};
+
+const statusIcons: Partial<Record<ChipTone, IconComponent>> = {
+  success: Check,
+  info: Info,
+  warning: TriangleAlert,
+  danger: CircleAlert,
 };
 
 let { children, class: className, size = "sm", status = false, tone = "neutral", ...restProps }: Props = $props();
+const Icon = $derived(status ? statusIcons[tone] : undefined);
 </script>
 
 <span
   {...restProps}
   data-size={size}
   class={[
-    "inline-flex shrink-0 items-center whitespace-nowrap",
-    status
-      ? "gap-1.5 text-meta font-medium"
-      : ["bg-white/5 font-medium", sizes[size], size !== "inline" && "control-size leading-none"],
-    status && tone !== "warning" && tone !== "danger" ? "text-text-secondary" : chipTones[tone],
+    "inline-flex shrink-0 items-center bg-white/5 font-[530] leading-none whitespace-nowrap ring-1 ring-white/7 ring-inset",
+    sizes[size],
+    Icon ? "text-text-secondary" : chipTones[tone],
     className,
   ]}
 >
-  {#if status}<span
+  {#if Icon}
+    <Icon
       aria-hidden="true"
-      class={["size-1.5 shrink-0 rounded-full bg-current", chipTones[tone]]}
-    ></span>{/if}
+      size="1.1em"
+      strokeWidth={2.2}
+      class={chipTones[tone]}
+    />
+  {/if}
   {@render children()}
 </span>
