@@ -9,10 +9,7 @@ let { value, inline = false, decorative = false }: Props = $props();
 <code
   aria-hidden={decorative || undefined}
   title={relationLabel(value)}
-  class={[
-    "shrink-0 rounded-xs bg-accent/12 font-mono text-accent",
-    inline ? "px-1 text-meta" : "px-1.5 py-0.5 text-label font-semibold",
-  ]}
+  class={["shrink-0 font-mono text-text-secondary", inline ? "px-1 text-meta" : "px-1.5 py-0.5 text-label font-medium"]}
 >
   {value}
 </code>

@@ -28,16 +28,17 @@ let { children, class: className, size = "sm", status = false, tone = "neutral",
   {...restProps}
   data-size={size}
   class={[
-    "inline-flex shrink-0 items-center bg-current/10 font-[550] whitespace-nowrap ring-1 ring-current/10 ring-inset",
-    size !== "inline" && "control-size leading-none",
-    sizes[size],
-    chipTones[tone],
+    "inline-flex shrink-0 items-center whitespace-nowrap",
+    status
+      ? "gap-1.5 text-meta font-medium"
+      : ["bg-white/5 font-medium", sizes[size], size !== "inline" && "control-size leading-none"],
+    status && tone !== "warning" && tone !== "danger" ? "text-text-secondary" : chipTones[tone],
     className,
   ]}
 >
   {#if status}<span
       aria-hidden="true"
-      class="size-[0.4em] shrink-0 rounded-full bg-current"
+      class={["size-1.5 shrink-0 rounded-full bg-current", chipTones[tone]]}
     ></span>{/if}
   {@render children()}
 </span>
