@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+sed -i -E "s/^(  \"version\": )\"[^\"]+\"/\\1\"$VERSION\"/" package.json packages/*/package.json
+git add package.json packages/*/package.json
