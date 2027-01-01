@@ -1,5 +1,16 @@
-# Trakkin Design
+<h1 align="center">
+  <img src="packages/brand/assets/main/icon.svg" width="76" alt=""><br>
+  Trakkin Design
+</h1>
 
-The same mapping editor lets you fix a match in your own library and contribute a correction to the public databases. It lives here alongside the Svelte components and design tokens shared across Trakkin.
+<p align="center">
+  <a href="https://github.com/trakkin/trakkin-design/actions/workflows/ci.yaml"><img src="https://img.shields.io/github/actions/workflow/status/trakkin/trakkin-design/ci.yaml?branch=main&label=CI&logo=githubactions&logoColor=white" alt="CI status"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-40562b" alt="Apache 2.0 license"></a>
+</p>
 
-[See the editor in use](https://trakkin.dev/mappings/contributing/) &middot; [Browse components](packages/svelte/src) &middot; [Brand assets](packages/brand/assets)
+<p align="center">
+  <a href="packages/brand/assets">Brand assets</a> &middot;
+  <a href="packages/tokens">Design tokens</a> &middot;
+  <a href="packages/svelte/src">Svelte components</a> &middot;
+  <a href="https://trakkin.dev/mappings/contributing/">Mapping editor</a>
+</p>
