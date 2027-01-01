@@ -83,25 +83,39 @@ export function isChosen(pieces: PredicateForm[][], { values }: Position) {
 }
 
 export function choose(pieces: PredicateForm[][], groups: Group[], key: string, positions: Position[]) {
-  const held = pieces.map((piece) =>
-    groups.filter((group) => group.positions.some((position) => isChosen([piece], position))),
+  const selected = Map.groupBy(
+    pieces.filter((piece) => piece.length),
+    (piece) => selectionGroup(piece, groups),
   );
-  // A predicate can span groups. Split it before replacing one group so the other selections survive.
-  const shared = pieces.filter((_, index) => held[index].length > 1);
+  const shared = selected.get("shared") ?? [];
   const next = groups.flatMap((group) => {
-    if (group.key === key) return write(positions);
-    const own = pieces.filter((_, index) => held[index].length === 1 && held[index][0] === group);
-    return [...own, ...write(group.positions.filter((position) => isChosen(shared, position)))];
+    if (group.key === key) return predicatesFor(positions);
+    const own = selected.get(group) ?? [];
+    if (!shared.length) return own;
+    // Split a selection that spans groups so editing one group preserves the others.
+    return [...own, ...predicatesFor(group.positions.filter((position) => isChosen(shared, position)))];
   });
-  next.push(...pieces.filter((piece, index) => piece.length && !held[index].length));
+
+  // An unloaded page or a different view can still own a selection.
+  next.push(...(selected.get("unseen") ?? []));
   return next.length ? next : [[]];
 }
 
-function write(positions: Position[]) {
+function selectionGroup(piece: PredicateForm[], groups: Group[]) {
+  let owner: Group | undefined;
+  for (const group of groups) {
+    if (!group.positions.some(({ values }) => matches(piece, values))) continue;
+    if (owner) return "shared";
+    owner = group;
+  }
+  return owner ?? "unseen";
+}
+
+function predicatesFor(positions: Position[]) {
   const runs: Position[][] = [];
   for (const position of positions) {
     const run = runs.at(-1);
-    if (run && number(position) > number(run.at(-1)!)) run.push(position);
+    if (run && ordinalNumber(position) > ordinalNumber(run.at(-1)!)) run.push(position);
     else runs.push([position]);
   }
   return runs.map((run) => {
@@ -109,7 +123,7 @@ function write(positions: Position[]) {
     return Object.entries(values).map(([name, value]): PredicateForm => {
       if (name !== ordinal || run.length === 1) return { name, kind: "exact", value };
       const chosen = run.map((position) => position.values[name]);
-      const consecutive = run.every((position, index) => number(position) === number(run[0]) + index);
+      const consecutive = run.every((position, index) => ordinalNumber(position) === ordinalNumber(run[0]) + index);
       return consecutive
         ? { name, kind: "range", lower: value, upper: chosen.at(-1)! }
         : { name, kind: "set", values: chosen };
@@ -117,7 +131,7 @@ function write(positions: Position[]) {
   });
 }
 
-function number({ values, ordinal }: Position) {
+function ordinalNumber({ values, ordinal }: Position) {
   return whole(ordinal ? values[ordinal] : "");
 }
 

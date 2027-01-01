@@ -14,7 +14,7 @@ function row(coordinates: MappingPosition["coordinates"], context: MappingPositi
   return { coordinates, context, label: "Unnumbered", detail: "Pilot" };
 }
 
-test("season headers and episode buttons follow field roles in both apps", () => {
+test("field roles determine the group heading and the position label", () => {
   const groups = positionGroups(
     [
       row({ episode: "7", season: "2" }, { order: "official" }),
@@ -140,7 +140,7 @@ test("names stand alone so that a selection keeps the order of the list", () => 
   assert.equal(isChosen([[{ name: "chapter", kind: "range", lower: "1", upper: "3" }]], group.positions[3]), false);
 });
 
-test("changing one group keeps what the lists don't show and splits what spans several groups", () => {
+test("editing a group preserves selections in other groups and unloaded pages", () => {
   const listed = ["1", "2"].flatMap((season) => ["1", "2"].map((episode) => row({ season, episode })));
   const groups = positionGroups(listed, fields, true);
   const open: PredicateForm[] = [season("2"), { name: "episode", kind: "range", lower: "1", upper: "" }];
@@ -149,7 +149,7 @@ test("changing one group keeps what the lists don't show and splits what spans s
   assert.deepEqual(choose([open, later], groups, groups[0].key, pick(groups[0], 0)), [first, open, later]);
 
   const spanning: PredicateForm[] = [{ name: "episode", kind: "exact", value: "1" }];
-  assert.deepEqual(choose([spanning], groups, groups[1].key, []), [first]);
+  assert.deepEqual(choose([spanning, later], groups, groups[1].key, []), [first, later]);
 });
 
 test("a piece says how many positions it names", () => {
