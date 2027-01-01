@@ -11,6 +11,7 @@ let { entry, linked = false }: Props = $props();
 
 const heading = $derived(entry.title || entry.reference);
 const about = $derived(joined(entry.source?.name, entry.detail));
+let icon = $derived(entry.source?.icon);
 const id = $derived(entry.source ? splitReference(entry.reference).id : entry.reference);
 </script>
 
@@ -51,11 +52,12 @@ const id = $derived(entry.source ? splitReference(entry.reference).id : entry.re
         class="flex items-center gap-1.5 text-label text-text-secondary"
         title={about}
       >
-        {#if entry.source?.icon}
+        {#if icon}
           <img
-            src={entry.source.icon}
+            src={icon}
             alt=""
             class="size-4 shrink-0 object-contain"
+            onerror={() => (icon = undefined)}
           />
         {/if}
         <span class="truncate">{about}</span>
