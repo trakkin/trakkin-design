@@ -14,6 +14,7 @@ type Props = {
 };
 
 let { title, documentTitle = title, refresh, actions: pageActions, children }: Props = $props();
+
 const workspace = useWorkspace();
 </script>
 

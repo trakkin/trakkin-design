@@ -4,6 +4,7 @@ import { useWorkspace } from "./context";
 type Props = { title: string };
 
 let { title }: Props = $props();
+
 const workspace = useWorkspace();
 </script>
 

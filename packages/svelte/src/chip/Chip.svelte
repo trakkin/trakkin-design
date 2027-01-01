@@ -19,8 +19,8 @@ type Props = Omit<HTMLAttributes<HTMLSpanElement>, "children"> & {
 };
 
 const sizes: Record<ChipSize, string> = {
-  inline: "h-5 gap-1 rounded-[5px] px-1.5 text-[11px]",
-  xs: "h-5.5 gap-1 rounded-[5px] px-1.5 text-meta",
+  inline: "h-5 gap-1 rounded-control px-1.5 text-meta",
+  xs: "h-5.5 gap-1 rounded-control px-1.5 text-meta",
   sm: "h-6 gap-1.5 rounded-control px-2 text-meta",
   md: "h-7 gap-1.5 rounded-control px-2.5 text-label",
   lg: "h-8 gap-2 rounded-lg px-3 text-body",
@@ -34,6 +34,7 @@ const statusIcons: Partial<Record<ChipTone, IconComponent>> = {
 };
 
 let { children, class: className, size = "sm", status = false, tone = "neutral", ...restProps }: Props = $props();
+
 const Icon = $derived(status ? statusIcons[tone] : undefined);
 </script>
 
@@ -41,7 +42,7 @@ const Icon = $derived(status ? statusIcons[tone] : undefined);
   {...restProps}
   data-size={size}
   class={[
-    "inline-flex shrink-0 items-center bg-white/5 font-[530] leading-none whitespace-nowrap ring-1 ring-white/7 ring-inset",
+    "inline-flex shrink-0 items-center bg-white/5 font-medium leading-none whitespace-nowrap ring-1 ring-white/7 ring-inset",
     sizes[size],
     Icon ? "text-text-secondary" : chipTones[tone],
     className,

@@ -25,6 +25,7 @@ let {
   triggerClass,
   value = $bindable(""),
 }: Props = $props();
+
 const selectedItem = $derived(items.find((item) => item.value === value));
 </script>
 

@@ -7,6 +7,7 @@ import Button from "./Button.svelte";
 type Props = { value: string; label?: string; iconOnly?: boolean; class?: string };
 
 let { value, label = "Copy", iconOnly = false, class: className }: Props = $props();
+
 let feedback = $state<"Copied" | "Copy failed">();
 let timer: ReturnType<typeof setTimeout>;
 let attempt = 0;

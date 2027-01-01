@@ -4,9 +4,13 @@ import RefreshCw from "@lucide/svelte/icons/refresh-cw";
 import Button from "./button/Button.svelte";
 import EmptyState from "./EmptyState.svelte";
 
-type Props = { title: string; message: string; retry: () => void; retryLabel?: string };
+type Props = {
+  title: string;
+  description: string;
+  onretry: () => void;
+};
 
-let { title, message, retry, retryLabel = "Retry" }: Props = $props();
+let { title, description, onretry }: Props = $props();
 </script>
 
 <EmptyState
@@ -14,13 +18,15 @@ let { title, message, retry, retryLabel = "Retry" }: Props = $props();
   role="alert"
   icon={CloudOff}
   {title}
-  description={message}
+  {description}
 >
-  {#snippet actions()}<Button
+  {#snippet actions()}
+    <Button
       size="sm"
       icon={RefreshCw}
-      onclick={retry}
+      onclick={onretry}
     >
-      {retryLabel}
-    </Button>{/snippet}
+      Retry
+    </Button>
+  {/snippet}
 </EmptyState>

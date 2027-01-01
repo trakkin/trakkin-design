@@ -15,8 +15,13 @@
   @apply transition-[opacity,translate] duration-(--motion-standard) ease-kinetic data-starting-style:translate-y-1 data-starting-style:opacity-0 data-ending-style:translate-y-1 data-ending-style:opacity-0;
 }
 
+@utility popover-content {
+  @apply z-50 max-h-(--bits-popover-content-available-height) max-w-[calc(100vw-1rem)] rounded-panel border border-border-strong bg-surface-overlay text-label text-text-secondary shadow-[0_8px_24px_rgb(0_0_0/32%)] outline-none;
+  @apply transition-[opacity,translate] duration-(--motion-standard) ease-kinetic data-starting-style:translate-y-1 data-starting-style:opacity-0 data-ending-style:translate-y-1 data-ending-style:opacity-0;
+}
+
 @utility menu-item {
-  @apply flex min-w-0 cursor-default items-center gap-2 rounded-[calc(var(--radius-control)-2px)] px-2 py-1.5 text-label font-[450] select-none outline-none;
+  @apply flex min-w-0 cursor-default items-center gap-2 rounded-[calc(var(--radius-control)-2px)] px-2 py-1.5 text-label select-none outline-none;
   @apply transition-colors duration-(--motion-fast) data-highlighted:bg-surface-selected data-highlighted:text-text-primary data-disabled:pointer-events-none data-disabled:opacity-45;
 }
 
@@ -65,4 +70,8 @@
 
 @utility interactive-row {
   @apply transition-colors hover:bg-white/3 focus-within:bg-white/3;
+}
+
+@utility selected-row {
+  @apply bg-accent/8;
 }

@@ -22,6 +22,7 @@ type Props = {
 };
 
 let { tone = "danger", banner = false, dismiss, actions, class: className, children }: Props = $props();
+
 const Icon = $derived(tones[tone].icon);
 </script>
 

@@ -1,10 +1,10 @@
 import type { ControlSize } from "../input/styles";
 
 const base =
-  "control-size relative inline-flex shrink-0 cursor-pointer select-none items-center justify-center gap-1.5 border font-[510] outline-none transition-[background-color,border-color,color,filter,box-shadow] duration-(--motion-standard) ease-standard focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/30 active:brightness-95 disabled:cursor-not-allowed disabled:opacity-45 aria-busy:cursor-wait aria-busy:opacity-80";
+  "control-size relative inline-flex shrink-0 cursor-pointer select-none items-center justify-center gap-1.5 border font-medium outline-none transition-[background-color,border-color,color,filter,box-shadow] duration-(--motion-standard) ease-standard focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/30 active:brightness-95 disabled:cursor-not-allowed disabled:opacity-45 aria-busy:cursor-wait aria-busy:opacity-80";
 
 const sizes: Record<ControlSize, string> = {
-  xs: "rounded-[5px] px-1.5 text-[12px]",
+  xs: "rounded-control px-1.5 text-meta",
   sm: "rounded-control px-2 text-label max-[22.5rem]:px-1.5",
   md: "rounded-control px-2.5 text-label",
   lg: "rounded-control px-3 text-body",

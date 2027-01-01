@@ -22,6 +22,7 @@ let {
   square = false,
   ...restProps
 }: Props = $props();
+
 const elementProps: ButtonRootProps = $derived(
   "href" in restProps ? restProps : { ...restProps, type: restProps.type ?? "button" },
 );

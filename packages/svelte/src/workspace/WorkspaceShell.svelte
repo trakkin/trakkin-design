@@ -94,7 +94,7 @@ provideWorkspace({
             href={item.href}
             aria-current={active ? "page" : undefined}
             class={[
-              "relative flex h-(--control-height-md) items-center gap-2.5 rounded-md px-2 text-label font-[520] transition-[background-color,color] duration-(--motion-fast)",
+              "relative flex h-(--control-height-md) items-center gap-2.5 rounded-control px-2 text-label font-medium transition-[background-color,color] duration-(--motion-fast)",
               active
                 ? "bg-white/6 text-text-primary shadow-[inset_0_0_0_1px_rgb(255_255_255/4%)]"
                 : "text-text-muted hover:bg-white/4 hover:text-text-secondary",

@@ -1,3 +1,5 @@
+import { onMount } from "svelte";
+
 export function refreshWhileVisible<T = void>(
   lifetime: AbortSignal,
   interval: () => number,
@@ -48,4 +50,22 @@ export function refreshWhileVisible<T = void>(
   lifetime.addEventListener("abort", stop, { once: true });
   schedule();
   return refresh;
+}
+
+/** Refreshes while the component is mounted and the page is visible. Call the result to refresh now. */
+export function poll<T = void>(
+  load: (signal: AbortSignal, value?: T) => Promise<void>,
+  interval: () => number,
+  { immediate = true, onerror }: { immediate?: boolean; onerror?: (cause: unknown) => void } = {},
+) {
+  let refresh: ((value?: T) => Promise<void>) | undefined;
+
+  onMount(() => {
+    const lifetime = new AbortController();
+    refresh = refreshWhileVisible(lifetime.signal, interval, load, onerror);
+    if (immediate) void refresh();
+    return () => lifetime.abort();
+  });
+
+  return (value?: T) => refresh?.(value);
 }

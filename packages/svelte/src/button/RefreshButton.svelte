@@ -5,20 +5,20 @@ import type { ButtonSize } from "./styles";
 
 type Props = {
   label: string;
-  onclick: () => void;
-  busy: boolean;
-  disabled?: boolean;
   size?: ButtonSize;
+  loading: boolean;
+  disabled?: boolean;
+  onclick: () => void;
 };
 
-let { label, onclick, busy, disabled, size = "md" }: Props = $props();
+let { label, size = "md", loading, disabled, onclick }: Props = $props();
 </script>
 
 <IconButton
   {label}
-  {onclick}
-  {disabled}
   {size}
-  loading={busy}
+  {loading}
+  {disabled}
+  {onclick}
   icon={RefreshCw}
 />

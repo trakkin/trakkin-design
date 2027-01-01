@@ -8,15 +8,15 @@ import { isShortcut } from "./keyboard";
 
 type Props = {
   title: string;
-  onclose: () => void;
   flush?: boolean;
   ref?: HTMLElement;
+  onclose: () => void;
   children: Snippet;
   actions?: Snippet;
   footer?: Snippet;
 };
 
-let { title, onclose, flush = false, ref = $bindable(), children, actions, footer }: Props = $props();
+let { title, flush = false, ref = $bindable(), onclose, children, actions, footer }: Props = $props();
 
 const wide = new MediaQuery("min-width: 80rem");
 

@@ -9,12 +9,12 @@ type Props = {
   pageIndex: number;
   hasNext: boolean;
   loading: boolean;
+  class?: string;
   onprevious: () => void;
   onnext: () => void;
-  class?: string;
 };
 
-let { label, pageIndex, hasNext, loading, onprevious, onnext, class: className }: Props = $props();
+let { label, pageIndex, hasNext, loading, class: className, onprevious, onnext }: Props = $props();
 </script>
 
 <nav

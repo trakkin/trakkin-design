@@ -7,14 +7,14 @@ import { controlSizes, menuTrigger } from "./input/styles";
 
 type Props = {
   name: string;
-  avatar?: Snippet;
   compact?: boolean;
   disabled?: boolean;
-  children?: Snippet;
   onsignout: () => void;
+  avatar?: Snippet;
+  children?: Snippet;
 };
 
-let { name, avatar, compact = false, disabled, children, onsignout }: Props = $props();
+let { name, compact = false, disabled, onsignout, avatar, children }: Props = $props();
 </script>
 
 <DropdownMenu.Root>

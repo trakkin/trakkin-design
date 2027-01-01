@@ -1,5 +1,10 @@
 <script lang="ts">
-type Props = { items: readonly (readonly [label: string, value: string, mono?: boolean])[]; bordered?: boolean };
+import type { Snippet } from "svelte";
+
+type Props = {
+  items: readonly (readonly [label: string, value: string | Snippet, mono?: boolean])[];
+  bordered?: boolean;
+};
 
 let { items, bordered = false }: Props = $props();
 </script>
@@ -16,7 +21,7 @@ let { items, bordered = false }: Props = $props();
     <div class={["min-w-0", bordered && "px-3 py-2.5 shadow-[1px_0_var(--border-subtle),0_1px_var(--border-subtle)]"]}>
       <dt class="text-text-muted">{label}</dt>
       <dd class={["mt-0.5 wrap-anywhere text-text-secondary", bordered && "text-label", mono && "font-mono"]}>
-        {value}
+        {#if typeof value === "string"}{value}{:else}{@render value()}{/if}
       </dd>
     </div>
   {/each}

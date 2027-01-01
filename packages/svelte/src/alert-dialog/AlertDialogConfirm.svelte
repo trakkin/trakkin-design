@@ -10,13 +10,13 @@ import AlertDialogContent from "./AlertDialogContent.svelte";
 type Props = {
   title: string;
   confirmLabel: string;
-  onconfirm: () => void;
-  onCloseAutoFocus?: AlertDialog.ContentProps["onCloseAutoFocus"];
+  variant?: "primary" | "danger";
   busy: boolean;
   allowCloseWhileBusy?: boolean;
   disabled?: boolean;
   error?: string;
-  variant?: "primary" | "danger";
+  onconfirm: () => void;
+  onCloseAutoFocus?: AlertDialog.ContentProps["onCloseAutoFocus"];
   children: Snippet;
   details?: Snippet;
 };
@@ -24,16 +24,17 @@ type Props = {
 let {
   title,
   confirmLabel,
-  onconfirm,
-  onCloseAutoFocus,
+  variant = "danger",
   busy,
   allowCloseWhileBusy = false,
   disabled,
   error,
-  variant = "danger",
+  onconfirm,
+  onCloseAutoFocus,
   children,
   details,
 }: Props = $props();
+
 const locked = $derived(busy && !allowCloseWhileBusy);
 </script>
 

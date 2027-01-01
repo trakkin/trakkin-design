@@ -1,6 +1,6 @@
 <script
-  lang="ts"
   module
+  lang="ts"
 >
 export type Crumb = { label: string; href?: string; onclick?: () => void };
 </script>

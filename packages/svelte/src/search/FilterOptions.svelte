@@ -15,6 +15,7 @@ type Props = {
   onchoose: (hint: FilterHint<F>) => void;
 };
 let { id, label, choices, selected, icon, onchoose }: Props = $props();
+
 let list: HTMLDivElement;
 
 $effect(() => {

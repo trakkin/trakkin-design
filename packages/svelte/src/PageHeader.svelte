@@ -14,7 +14,7 @@ let { title, description, actions, below }: Props = $props();
 <header class="page-gutter shrink-0 border-b border-border-subtle py-(--page-header-padding)">
   <div class="flex min-h-(--control-height-lg) min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-3">
     <div class="min-w-0 flex-[1_1_var(--page-title-basis)]">
-      <h1 class="text-title font-[640] wrap-anywhere text-text-primary">{title}</h1>
+      <h1 class="text-title font-semibold wrap-anywhere text-text-primary">{title}</h1>
       {#if description}
         <p class="mt-0.5 text-label wrap-anywhere text-text-muted">{description}</p>
       {/if}

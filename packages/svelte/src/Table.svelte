@@ -8,12 +8,12 @@ type Props = Omit<HTMLTableAttributes, "children"> & {
   children: Snippet;
 };
 
-let { label, headings, children, class: className, ...attributes }: Props = $props();
+let { label, headings, children, class: className, ...restProps }: Props = $props();
 </script>
 
 <div class="min-w-0 overflow-auto rounded-panel border border-border-subtle bg-surface-panel">
   <table
-    {...attributes}
+    {...restProps}
     aria-label={label}
     class={["w-full border-separate border-spacing-0 text-left text-label whitespace-nowrap", className]}
   >

@@ -29,6 +29,7 @@ let {
   images = [],
   ...restProps
 }: Props = $props();
+
 let failed = $state<string[]>([]);
 const image = $derived(images.find((candidate) => candidate.src && !failed.includes(candidate.src)));
 

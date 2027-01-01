@@ -14,14 +14,16 @@ import CalendarDays from "@lucide/svelte/icons/calendar-days";
 import ChevronLeft from "@lucide/svelte/icons/chevron-left";
 import ChevronRight from "@lucide/svelte/icons/chevron-right";
 import ChevronsUpDown from "@lucide/svelte/icons/chevrons-up-down";
-import { Popover, RangeCalendar } from "bits-ui";
+import { RangeCalendar } from "bits-ui";
 import Button from "./button/Button.svelte";
 import { buttonClasses } from "./button/styles";
 import { controlSizes, menuTrigger } from "./input/styles";
+import * as Popover from "./popover";
 
 type Props = { value?: DateRange; label?: string };
 
 let { value = $bindable(), label = "Date range" }: Props = $props();
+
 const zone = getLocalTimeZone();
 const dates = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", year: "numeric" });
 const presets = [
@@ -88,138 +90,135 @@ function apply() {
       aria-hidden="true"
     />
   </Popover.Trigger>
-  <Popover.Portal>
-    <Popover.Content
-      bind:ref={panel}
-      role="dialog"
-      aria-label={label}
-      align="end"
-      sideOffset={6}
-      collisionPadding={8}
-      onOpenAutoFocus={(event) => {
-        const day = panel?.querySelector<HTMLElement>('[data-range-calendar-day][tabindex="0"]');
-        if (day) {
-          event.preventDefault();
-          day.focus();
-        }
-      }}
-      class="z-50 max-h-(--bits-popover-content-available-height) w-80 max-w-[calc(100vw-1rem)] overflow-y-auto rounded-panel border border-border-strong bg-surface-overlay text-label shadow-xl outline-none"
-    >
-      <div class="space-y-3 p-3">
-        <div class="control-group justify-between">
-          {#each presets as option (option.days)}
-            <Button
-              size="xs"
-              class="flex-1"
-              onclick={() => preset(option.days)}
-            >
-              {option.label}
-            </Button>
-          {/each}
-        </div>
-        <div
-          class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 rounded-control border border-border-subtle bg-surface-panel px-2.5 py-2 text-center text-meta"
-          aria-live="polite"
-        >
-          <span class={draft.start ? "text-text-primary" : "text-text-muted"}>
-            {draft.start ? dates.format(draft.start.toDate(zone)) : "Start date"}
-          </span>
-          <ArrowRight
-            size={13}
-            class="text-text-muted"
-            aria-hidden="true"
-          />
-          <span class={draft.end ? "text-text-primary" : "text-text-muted"}>
-            {draft.end ? dates.format(draft.end.toDate(zone)) : "End date"}
-          </span>
-        </div>
-        <RangeCalendar.Root
-          bind:value={draft}
-          bind:placeholder={month}
-          calendarLabel={label}
-          locale={dates.resolvedOptions().locale}
-          weekdayFormat="short"
-          fixedWeeks
-          preventDeselect
-        >
-          {#snippet children({ months, weekdays })}
-            <RangeCalendar.Header class="mb-2 flex items-center justify-between">
-              <RangeCalendar.PrevButton>
-                {#snippet child({ props })}<button
-                    {...props}
-                    aria-label="Previous month"
-                    title="Previous month"
-                    data-size="sm"
-                    class={navigation}
-                  >
-                    <ChevronLeft aria-hidden="true" />
-                  </button>{/snippet}
-              </RangeCalendar.PrevButton>
-              <RangeCalendar.Heading class="font-semibold text-text-primary" />
-              <RangeCalendar.NextButton>
-                {#snippet child({ props })}<button
-                    {...props}
-                    aria-label="Next month"
-                    title="Next month"
-                    data-size="sm"
-                    class={navigation}
-                  >
-                    <ChevronRight aria-hidden="true" />
-                  </button>{/snippet}
-              </RangeCalendar.NextButton>
-            </RangeCalendar.Header>
-            {#each months as displayed (displayed.value.toString())}
-              <RangeCalendar.Grid class="w-full table-fixed text-center tabular-nums">
-                <RangeCalendar.GridHead>
+  <Popover.Content
+    bind:ref={panel}
+    role="dialog"
+    aria-label={label}
+    align="end"
+    onOpenAutoFocus={(event) => {
+      const day = panel?.querySelector<HTMLElement>('[data-range-calendar-day][tabindex="0"]');
+      if (day) {
+        event.preventDefault();
+        day.focus();
+      }
+    }}
+    flush
+    class="w-80"
+  >
+    <div class="min-h-0 flex-1 space-y-3 overflow-y-auto p-3">
+      <div class="control-group justify-between">
+        {#each presets as option (option.days)}
+          <Button
+            size="xs"
+            class="flex-1"
+            onclick={() => preset(option.days)}
+          >
+            {option.label}
+          </Button>
+        {/each}
+      </div>
+      <div
+        class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 rounded-control border border-border-subtle bg-surface-panel px-2.5 py-2 text-center text-meta"
+        aria-live="polite"
+      >
+        <span class={draft.start ? "text-text-primary" : "text-text-muted"}>
+          {draft.start ? dates.format(draft.start.toDate(zone)) : "Start date"}
+        </span>
+        <ArrowRight
+          size={13}
+          class="text-text-muted"
+          aria-hidden="true"
+        />
+        <span class={draft.end ? "text-text-primary" : "text-text-muted"}>
+          {draft.end ? dates.format(draft.end.toDate(zone)) : "End date"}
+        </span>
+      </div>
+      <RangeCalendar.Root
+        bind:value={draft}
+        bind:placeholder={month}
+        calendarLabel={label}
+        locale={dates.resolvedOptions().locale}
+        weekdayFormat="short"
+        fixedWeeks
+        preventDeselect
+      >
+        {#snippet children({ months, weekdays })}
+          <RangeCalendar.Header class="mb-2 flex items-center justify-between">
+            <RangeCalendar.PrevButton>
+              {#snippet child({ props })}<button
+                  {...props}
+                  aria-label="Previous month"
+                  title="Previous month"
+                  data-size="sm"
+                  class={navigation}
+                >
+                  <ChevronLeft aria-hidden="true" />
+                </button>{/snippet}
+            </RangeCalendar.PrevButton>
+            <RangeCalendar.Heading class="font-semibold text-text-primary" />
+            <RangeCalendar.NextButton>
+              {#snippet child({ props })}<button
+                  {...props}
+                  aria-label="Next month"
+                  title="Next month"
+                  data-size="sm"
+                  class={navigation}
+                >
+                  <ChevronRight aria-hidden="true" />
+                </button>{/snippet}
+            </RangeCalendar.NextButton>
+          </RangeCalendar.Header>
+          {#each months as displayed (displayed.value.toString())}
+            <RangeCalendar.Grid class="w-full table-fixed text-center tabular-nums">
+              <RangeCalendar.GridHead>
+                <RangeCalendar.GridRow>
+                  {#each weekdays as day}<RangeCalendar.HeadCell class="h-6 text-meta font-medium text-text-muted">
+                      {day}
+                    </RangeCalendar.HeadCell>{/each}
+                </RangeCalendar.GridRow>
+              </RangeCalendar.GridHead>
+              <RangeCalendar.GridBody>
+                {#each displayed.weeks as week}
                   <RangeCalendar.GridRow>
-                    {#each weekdays as day}<RangeCalendar.HeadCell class="h-6 text-meta font-medium text-text-muted">
-                        {day}
-                      </RangeCalendar.HeadCell>{/each}
+                    {#each week as date (date.toString())}
+                      <RangeCalendar.Cell
+                        {date}
+                        month={displayed.value}
+                        class="py-0.5"
+                      >
+                        <RangeCalendar.Day class="date-range-day" />
+                      </RangeCalendar.Cell>
+                    {/each}
                   </RangeCalendar.GridRow>
-                </RangeCalendar.GridHead>
-                <RangeCalendar.GridBody>
-                  {#each displayed.weeks as week}
-                    <RangeCalendar.GridRow>
-                      {#each week as date (date.toString())}
-                        <RangeCalendar.Cell
-                          {date}
-                          month={displayed.value}
-                          class="py-0.5"
-                        >
-                          <RangeCalendar.Day class="date-range-day" />
-                        </RangeCalendar.Cell>
-                      {/each}
-                    </RangeCalendar.GridRow>
-                  {/each}
-                </RangeCalendar.GridBody>
-              </RangeCalendar.Grid>
-            {/each}
-          {/snippet}
-        </RangeCalendar.Root>
-      </div>
-      <div class="control-group justify-between border-t border-border-subtle bg-white/2 px-3 py-2.5">
-        <Button
-          size="sm"
-          variant="ghost"
-          disabled={!value && !draft.start}
-          onclick={() => {
-            value = undefined;
-            open = false;
-          }}
-        >
-          Clear dates
-        </Button>
-        <Button
-          size="sm"
-          variant="primary"
-          disabled={!draft.start || !draft.end}
-          onclick={apply}
-        >
-          Apply
-        </Button>
-      </div>
-    </Popover.Content>
-  </Popover.Portal>
+                {/each}
+              </RangeCalendar.GridBody>
+            </RangeCalendar.Grid>
+          {/each}
+        {/snippet}
+      </RangeCalendar.Root>
+    </div>
+    <div class="control-group shrink-0 justify-between border-t border-border-subtle bg-white/2 px-3 py-2.5">
+      <Button
+        size="sm"
+        variant="ghost"
+        disabled={!value && !draft.start}
+        onclick={() => {
+          value = undefined;
+          open = false;
+        }}
+      >
+        Clear dates
+      </Button>
+      <Button
+        size="sm"
+        variant="primary"
+        disabled={!draft.start || !draft.end}
+        onclick={apply}
+      >
+        Apply
+      </Button>
+    </div>
+  </Popover.Content>
 </Popover.Root>
 
 <style>

@@ -57,6 +57,7 @@ let {
   onsubmit,
   onfilter,
 }: Props = $props();
+
 const id = $props.id();
 let row: HTMLDivElement;
 let input: HTMLInputElement;

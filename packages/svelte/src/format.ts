@@ -12,6 +12,15 @@ export function joined(...parts: unknown[]) {
   return parts.filter(Boolean).join(" \u00b7 ");
 }
 
+/** "Today", "Yesterday" or the day of the week. */
+export function dayLabel(date: Date, { now = new Date(), timeZone }: { now?: Date; timeZone?: string } = {}): string {
+  const day = (value: Date) => Date.parse(value.toLocaleDateString("en-CA", { timeZone })) / 86_400_000;
+  const age = day(now) - day(date);
+  if (age === 0) return "Today";
+  if (age === 1) return "Yesterday";
+  return date.toLocaleDateString(undefined, { weekday: "long", timeZone });
+}
+
 export function formatTimestamp(value: string | number | null | undefined, fallback = "Not recorded"): string {
   const timestamp = typeof value === "number" ? value : value ? Date.parse(value) : NaN;
   return Number.isFinite(timestamp) ? timestampFormatter.format(timestamp) : fallback;
