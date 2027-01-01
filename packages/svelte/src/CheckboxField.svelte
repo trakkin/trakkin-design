@@ -1,14 +1,16 @@
 <script lang="ts">
-import type { ComponentProps } from "svelte";
+import type { ComponentProps, Snippet } from "svelte";
 import Checkbox from "./Checkbox.svelte";
 
 type Props = Omit<ComponentProps<typeof Checkbox>, "class"> & {
   label: string;
   description?: string;
   class?: string;
+  /** Shown below the description. */
+  children?: Snippet;
 };
 
-let { label, description, class: className, checked = $bindable(false), ...restProps }: Props = $props();
+let { label, description, class: className, checked = $bindable(false), children, ...restProps }: Props = $props();
 
 const id = $props.id();
 </script>
@@ -31,5 +33,6 @@ const id = $props.id();
         {description}
       </span>
     {/if}
+    {@render children?.()}
   </span>
 </label>

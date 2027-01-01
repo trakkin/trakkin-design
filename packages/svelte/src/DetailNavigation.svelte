@@ -9,18 +9,19 @@ type Props = {
   label: string;
   position?: number;
   total?: number;
+  disabled?: boolean;
   /** Left out at the first item. */
   onprevious?: () => void;
   /** Left out at the last item. */
   onnext?: () => void;
 };
 
-let { label, position = -1, total = 0, onprevious, onnext }: Props = $props();
+let { label, position = -1, total = 0, disabled = false, onprevious, onnext }: Props = $props();
 
 let controls = $state<HTMLDivElement>();
 
 function navigate(event: KeyboardEvent) {
-  if (!controls || event.shiftKey || !isShortcut(event)) return;
+  if (!controls || disabled || event.shiftKey || !isShortcut(event)) return;
   const back = event.key === "ArrowLeft" || event.key === "k";
   if (!back && event.key !== "ArrowRight" && event.key !== "j") return;
   if (event.target instanceof Element) {
@@ -44,9 +45,9 @@ function navigate(event: KeyboardEvent) {
     size="sm"
     variant="ghost"
     class="aria-disabled:cursor-default aria-disabled:opacity-45"
-    aria-disabled={!onclick}
+    aria-disabled={disabled || !onclick}
     aria-keyshortcuts={`${key} ${arrow}`}
-    {onclick}
+    onclick={disabled ? undefined : onclick}
   />
 {/snippet}
 

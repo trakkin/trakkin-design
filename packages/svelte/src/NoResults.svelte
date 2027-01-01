@@ -6,6 +6,7 @@ import EmptyState from "./EmptyState.svelte";
 
 type Props = {
   title: string;
+  description?: string;
   clearLabel?: string;
   fill?: boolean;
   /** Where clearing leads, if the filters are part of the address. */
@@ -13,11 +14,12 @@ type Props = {
   onclear?: () => void;
 };
 
-let { title, clearLabel = "Clear filters", fill = false, href, onclear }: Props = $props();
+let { title, description, clearLabel = "Clear filters", fill = false, href, onclear }: Props = $props();
 </script>
 
 <EmptyState
   {title}
+  {description}
   {fill}
   icon={SearchX}
   role="status"
