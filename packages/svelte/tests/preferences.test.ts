@@ -2,14 +2,14 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { preference } from "@trakkin/svelte/preferences";
 
-test("separate deployments keep their own view and ignore unreadable settings", (t) => {
+test("separate deployments keep their own view and ignore unreadable settings", (context) => {
   const values = new Map<string, string>();
   const localStorage = {
     getItem: (key) => values.get(key) ?? null,
     setItem: (key, value) => values.set(key, value),
   } satisfies Pick<Storage, "getItem" | "setItem">;
   Object.defineProperty(globalThis, "window", { configurable: true, value: { localStorage } });
-  t.after(() => {
+  context.after(() => {
     Reflect.deleteProperty(globalThis, "window");
   });
 

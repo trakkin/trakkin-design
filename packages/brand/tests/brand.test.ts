@@ -20,14 +20,14 @@ import { buildKit, preview } from "../tools/kit";
 import { faviconSizes, styles } from "../tools/settings";
 import { readMaster } from "../tools/svg";
 
-function output(t: TestContext) {
+function output(context: TestContext) {
   const out = mkdtempSync(join(tmpdir(), "brand kit-"));
-  t.after(() => rmSync(out, { recursive: true, force: true }));
+  context.after(() => rmSync(out, { recursive: true, force: true }));
   return out;
 }
 
-test("the editable preview links to one master and does not write a kit", async (t) => {
-  const out = output(t);
+test("the editable preview links to one master and does not write a kit", async (context) => {
+  const out = output(context);
   const sheet = readFileSync(await generate({ out, preview: true }), "utf8");
   assert.equal(sheet.match(/id="logo-sheet-mark"/g)?.length, 1);
   assert.match(sheet, /xlink:href="#logo-sheet-mark"/);
@@ -36,8 +36,8 @@ test("the editable preview links to one master and does not write a kit", async 
   assert.deepEqual(readdirSync(out), ["preview.svg"]);
 });
 
-test("previews can replace their own output but not another drawing or a symlink", async (t) => {
-  const out = output(t);
+test("previews can replace their own output but not another drawing or a symlink", async (context) => {
+  const out = output(context);
   const path = await generate({ out, preview: true });
   assert.equal(await generate({ out, preview: true }), path);
   writeFileSync(path, "my drawing");
@@ -89,8 +89,8 @@ test("the importable brand files are in sync with the master and palette", async
   }
 });
 
-test("the kit contains complete, reproducible archives and platform icon sizes", async (t) => {
-  const out = output(t);
+test("the kit contains complete, reproducible archives and platform icon sizes", async (context) => {
+  const out = output(context);
   const archive = readFileSync(await generate({ out }));
   const files = unzipSync(archive);
   for (const path of Object.keys(files)) {
@@ -168,8 +168,8 @@ async function checkIcns(file: Buffer) {
   });
 }
 
-test("regeneration preserves extra files in an existing kit", async (t) => {
-  const out = output(t);
+test("regeneration preserves extra files in an existing kit", async (context) => {
+  const out = output(context);
   const archive = await generate({ out });
   const previous = readFileSync(archive);
   const extra = join(out, "trakkin-assets/main/notes.txt");
@@ -180,8 +180,8 @@ test("regeneration preserves extra files in an existing kit", async (t) => {
   assert.ok(!readdirSync(out).some((name) => name.startsWith(".trakkin-") && name !== ".trakkin-generated"));
 });
 
-test("generation never replaces an unmanaged export", async (t) => {
-  const out = output(t);
+test("generation never replaces an unmanaged export", async (context) => {
+  const out = output(context);
   const directory = join(out, "trakkin-assets");
   mkdirSync(directory);
   const sentinel = join(directory, "keep.txt");
