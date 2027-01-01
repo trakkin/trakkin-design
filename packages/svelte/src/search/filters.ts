@@ -8,6 +8,10 @@ type Options<F extends FilterField> = Pick<FilterEditor<F>, "icon" | "groupLabel
   parseValue: (type: F["valueType"], input: string) => string;
 };
 
+function suggestOptions(operator: FilterField["operators"][number]) {
+  return operator.suggest ?? operator.arity === "one";
+}
+
 function restricted(field: FilterField) {
   return field.restricted ?? field.options.length > 0;
 }
@@ -32,9 +36,11 @@ function displayValue(field: FilterField, value: string) {
 }
 
 function editInput({ field, operator, values }: SearchFilter<FilterField>) {
-  if (operator.arity === "list")
+  if (operator.arity === "list") {
+    // Escape separators before joining so reopening a filter preserves each value.
     return values.map((value) => displayValue(field, value).replace(/[\\,]/g, "\\$&")).join(", ");
-  return (operator.suggest ?? operator.arity === "one") ? displayValue(field, values[0]) : (values[0] ?? "");
+  }
+  return suggestOptions(operator) ? displayValue(field, values[0]) : (values[0] ?? "");
 }
 
 function placeholder(step: FilterStep<FilterField>) {
@@ -81,7 +87,7 @@ export function filterEditor<F extends FilterField>({
     matches: (text: string) => boolean,
   ) {
     const { field, operator, lower } = step;
-    const suggest = operator.suggest ?? operator.arity === "one";
+    const suggest = suggestOptions(operator);
     const options: FilterHint<F>[] = suggest
       ? field.options
           .filter(({ value, label }) => matches(value) || matches(label))
@@ -93,8 +99,9 @@ export function filterEditor<F extends FilterField>({
       label: input,
       detail: needsUpper ? "Next" : "Apply",
       choose() {
-        if (operator.arity === "list")
+        if (operator.arity === "list") {
           return { field, operator, values: splitList(input).map((part) => parse(field, part)) };
+        }
         const value = parse(field, input);
         if (needsUpper) return { ...step, lower: value };
         return { field, operator, values: lower ? [lower, value] : [value] };
@@ -147,12 +154,11 @@ export function filterEditor<F extends FilterField>({
     suggestions,
     editInput,
     placeholder,
-    inputMode: ({ valueType }) =>
-      valueType === "integer" || valueType === "timestamp"
-        ? "numeric"
-        : valueType === "decimal" || valueType === "number"
-          ? "decimal"
-          : "text",
+    inputMode({ valueType }) {
+      if (valueType === "integer" || valueType === "timestamp") return "numeric";
+      if (valueType === "decimal" || valueType === "number") return "decimal";
+      return "text";
+    },
     helpText(step) {
       if (step.kind !== "value") return "";
       const choices = step.operator.arity === "list" && restricted(step.field) ? choiceHint(step.field) : "";
