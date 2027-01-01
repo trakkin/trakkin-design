@@ -12,8 +12,8 @@ export function joined(...parts: unknown[]) {
   return parts.filter(Boolean).join(" \u00b7 ");
 }
 
-/** "Today", "Yesterday" or the day of the week. */
 export function dayLabel(date: Date, { now = new Date(), timeZone }: { now?: Date; timeZone?: string } = {}): string {
+  // Calendar days can be 23 or 25 hours apart when the clocks change.
   const day = (value: Date) => Date.parse(value.toLocaleDateString("en-CA", { timeZone })) / 86_400_000;
   const age = day(now) - day(date);
   if (age === 0) return "Today";

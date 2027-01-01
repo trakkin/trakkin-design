@@ -5,14 +5,11 @@ import IconButton from "./button/IconButton.svelte";
 import { isShortcut } from "./keyboard";
 
 type Props = {
-  /** What is shown, such as "mapping". */
   label: string;
   position?: number;
   total?: number;
   disabled?: boolean;
-  /** Left out at the first item. */
   onprevious?: () => void;
-  /** Left out at the last item. */
   onnext?: () => void;
 };
 
@@ -26,6 +23,7 @@ function navigate(event: KeyboardEvent) {
   if (!back && event.key !== "ArrowRight" && event.key !== "j") return;
   if (event.target instanceof Element) {
     if (event.target.closest('[role="tablist"], [role="radiogroup"], [role="slider"], [role="listbox"]')) return;
+    // A confirmation dialog can open above the details without unmounting them.
     const dialog = event.target.closest('[role="dialog"], [role="alertdialog"]');
     if (dialog && !dialog.contains(controls)) return;
   }

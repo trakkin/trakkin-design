@@ -6,7 +6,6 @@ type Props = Omit<ComponentProps<typeof Checkbox>, "class"> & {
   label: string;
   description?: string;
   class?: string;
-  /** Shown below the description. */
   children?: Snippet;
 };
 

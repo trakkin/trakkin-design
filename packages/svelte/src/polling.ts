@@ -38,6 +38,7 @@ export function refreshWhileVisible<T = void>(
       backoff = Math.min(60_000, backoff ? backoff * 2 : 2_000);
       onerror?.(cause);
     } finally {
+      // A manual refresh may already own the next request and its timer.
       if (!signal.aborted) {
         request = undefined;
         schedule();
