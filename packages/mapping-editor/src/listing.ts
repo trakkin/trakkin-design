@@ -8,10 +8,10 @@ type Page = {
   groups: Group[];
   views: MappingPositionView[];
   view: string;
-  next: string | null;
+  nextCursor: string | null;
   complete: boolean;
   loading: boolean;
-  failure: string;
+  error: string;
 };
 
 export class Listing {
@@ -23,10 +23,10 @@ export class Listing {
       groups: [],
       views: [],
       view: "",
-      next: null,
+      nextCursor: null,
       complete: true,
       loading: true,
-      failure: "",
+      error: "",
     }),
   );
   #reading: Promise<void>;
@@ -42,8 +42,8 @@ export class Listing {
   }
 
   get pending() {
-    const { loading, next, failure } = this.page;
-    return loading || next !== null || !!failure;
+    const { loading, nextCursor, error } = this.page;
+    return loading || nextCursor !== null || !!error;
   }
 
   show(view: string) {
@@ -51,28 +51,28 @@ export class Listing {
   }
 
   more() {
-    const { loading, next, failure } = this.page;
-    if (!loading && !failure && next !== null) {
+    const { loading, nextCursor, error } = this.page;
+    if (!loading && !error && nextCursor !== null) {
       this.#change({ loading: true });
-      this.#reading = this.#read(next);
+      this.#reading = this.#read(nextCursor);
     }
     return this.#reading;
   }
 
   // A page can end in the middle of a group. Load its remaining positions before editing it.
   async whole(key: string) {
-    while (this.pending && !this.page.failure && this.page.groups.at(-1)?.key === key) await this.more();
-    return this.page.failure ? undefined : this.#groups.get(key);
+    while (this.pending && !this.page.error && this.page.groups.at(-1)?.key === key) await this.more();
+    return this.page.error ? undefined : this.#groups.get(key);
   }
 
   async #read(cursor: string | null) {
     try {
-      const { views = this.page.views, next, complete, rows } = await this.#fetch(cursor);
+      const { views = this.page.views, nextCursor, complete, rows } = await this.#fetch(cursor);
       const groups = positionGroups(rows, this.#part.fields, views.length > 0, this.#groups);
-      this.#change({ groups, views, next, complete, loading: false });
+      this.#change({ groups, views, nextCursor, complete, loading: false });
     } catch (cause) {
-      const failure = cause instanceof Error ? cause.message : "Positions are unavailable.";
-      this.#change({ failure, loading: false });
+      const error = cause instanceof Error ? cause.message : "Couldn't load positions.";
+      this.#change({ error, loading: false });
     }
   }
 

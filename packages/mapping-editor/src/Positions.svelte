@@ -1,7 +1,7 @@
 <script lang="ts">
 import ChevronDown from "@lucide/svelte/icons/chevron-down";
 import { Button, Checkbox, Notice, SectionHeading, Spinner, Tabs } from "@trakkin/svelte";
-import { joined, sentenceLabel } from "@trakkin/svelte/format";
+import { countLabel, joined, sentenceLabel } from "@trakkin/svelte/format";
 import { tick } from "svelte";
 import { lineUp, type Alignment } from "./alignment";
 import type { Block, Cell, Section } from "./blocks";
@@ -298,7 +298,7 @@ function more(block: Block) {
       {:else}
         <p class="flex gap-2 px-2.5">
           {#if alignment}
-            <span>{pairs === 1 ? "1 pair" : `${pairs} pairs`}</span>
+            <span>{countLabel(pairs, "pair")}</span>
             {#if alignment.unmatched.size}
               <span class="text-warning">{alignment.unmatched.size} without a match</span>
             {/if}
@@ -358,23 +358,25 @@ function more(block: Block) {
   {#each notes(block) as note, index (index)}
     <p class="px-2.5 py-2 text-meta text-text-muted">{note}</p>
   {/each}
-  {#if block.listing?.page.failure}
-    <div class="space-y-2 p-2.5">
-      <Notice>{block.listing.page.failure}</Notice>
-      <Button
-        size="xs"
-        onclick={onretry}
-      >
-        Try again
-      </Button>
-    </div>
+  {#if block.listing?.page.error}
+    <Notice class="m-2.5">
+      {block.listing.page.error}
+      {#snippet actions()}
+        <Button
+          size="sm"
+          onclick={onretry}
+        >
+          Retry
+        </Button>
+      {/snippet}
+    </Notice>
   {:else if block.listing?.pending}
-    {#key block.listing.page.next}
+    {#key block.listing.page.nextCursor}
       <p
         class="flex h-8 items-center gap-2 px-2.5 text-meta text-text-muted"
         {@attach more(block)}
       >
-        <Spinner size={12} />Loading positions
+        <Spinner size={12} />Loading positions&hellip;
       </p>
     {/key}
   {/if}

@@ -12,8 +12,9 @@ import {
   Textarea,
   TextInput,
 } from "@trakkin/svelte";
+import { countLabel } from "@trakkin/svelte/format";
 import { preference } from "@trakkin/svelte/preferences";
-import { untrack, type Snippet } from "svelte";
+import { getAbortSignal, untrack, type Snippet } from "svelte";
 import { align } from "./alignment";
 import { sequence, sideBlocks, type Block } from "./blocks";
 import { provideEditorSource } from "./context";
@@ -33,7 +34,7 @@ type Props = {
   draft: MappingDraft;
   multiple?: boolean;
   busy?: boolean;
-  failure?: string;
+  error?: string;
   actions?: Snippet;
   footer: Snippet<[{ record: string | null; checking: boolean }]>;
 };
@@ -46,7 +47,7 @@ let {
   draft,
   multiple = false,
   busy = false,
-  failure = "",
+  error = "",
   actions: extra,
   footer,
 }: Props = $props();
@@ -76,8 +77,8 @@ let entries = $state<MappingDraft["entries"]>({});
 let rationale = $state("");
 let checked = $state.raw<MappingCheck>();
 let checking = $state(false);
-let problem = $state("");
-let switching = $state("");
+let checkError = $state("");
+let switchError = $state("");
 let conversion = $state<AbortController>();
 let discarding = $state(false);
 let expanded = $state(false);
@@ -113,7 +114,7 @@ $effect(() => {
     form = next.form ? editorForm($state.snapshot(next.form), next.entries) : emptyForm();
     entries = { ...next.entries };
     mode = next.form || !next.text.trim() ? "guided" : "dsl";
-    switching = "";
+    switchError = "";
   });
   return () => {
     conversion?.abort();
@@ -134,40 +135,37 @@ $effect(() => {
 $effect(() => {
   const input = { text: comment + text, form: guided ? statementForm($state.snapshot(form)) : null };
   const active = open && ready;
-  problem = "";
+  checkError = "";
   checking = active;
   if (!active) {
     checked = undefined;
     return;
   }
-  const controller = new AbortController();
+  const signal = getAbortSignal();
   const timer = setTimeout(async () => {
     try {
-      const result = await source.check(input, controller.signal);
-      if (controller.signal.aborted) return;
+      const result = await source.check(input, signal);
+      if (signal.aborted) return;
       checked = result;
       entries = { ...entries, ...result.entries };
     } catch (cause) {
-      if (controller.signal.aborted) return;
+      if (signal.aborted) return;
       checked = undefined;
-      problem = message(cause);
+      checkError = message(cause);
     } finally {
-      if (!controller.signal.aborted) checking = false;
+      if (!signal.aborted) checking = false;
     }
   }, 300);
-  return () => {
-    clearTimeout(timer);
-    controller.abort();
-  };
+  return () => clearTimeout(timer);
 });
 
 function message(cause: unknown) {
-  return cause instanceof Error ? cause.message : "The mapping could not be checked.";
+  return cause instanceof Error ? cause.message : "Couldn't check this mapping.";
 }
 
 async function changeMode(next: string) {
   if (next === mode || pending) return;
-  switching = "";
+  switchError = "";
   if (next === "dsl" && ![...form.left.entries, ...form.right.entries].some((entry) => entry.reference)) {
     mode = "dsl";
     return;
@@ -193,14 +191,14 @@ async function changeMode(next: string) {
       form = editorForm(result.form, entries);
       mode = "guided";
     } else {
-      switching =
+      switchError =
         result.diagnostics
           .filter(({ severity }) => severity === "error")
           .map((diagnostic) => diagnostic.message)
           .join(" ") || "Guided mode edits one mapping at a time.";
     }
   } catch (cause) {
-    if (!controller.signal.aborted) switching = message(cause);
+    if (!controller.signal.aborted) switchError = message(cause);
   } finally {
     if (!controller.signal.aborted) conversion = undefined;
   }
@@ -269,8 +267,8 @@ function close() {
         class="space-y-(--section-gap)"
         inert={busy || pending}
       >
-        {#if switching}
-          <Notice>{switching}</Notice>
+        {#if switchError}
+          <Notice>{switchError}</Notice>
         {/if}
         {#if guided}
           <Field label="Relationship">
@@ -320,7 +318,10 @@ function close() {
             />
           {/if}
         {:else}
-          <Field label="Mapping DSL">
+          <Field
+            label="Mapping DSL"
+            description={multiple ? "Leave a blank line between mappings." : undefined}
+          >
             <Textarea
               bind:value={text}
               maxlength={multiple ? 2097152 : 65536}
@@ -329,12 +330,9 @@ function close() {
               class="font-mono"
             />
           </Field>
-          {#if multiple}
-            <p class="text-meta text-text-muted">Leave a blank line between mappings.</p>
-          {/if}
         {/if}
-        {#if problem}
-          <Notice>{problem}</Notice>
+        {#if checkError}
+          <Notice>{checkError}</Notice>
         {:else if notices.length}
           <section class="space-y-2">
             {#each notices as diagnostic, index (index)}
@@ -353,7 +351,7 @@ function close() {
     </Dialog.Body>
     <Dialog.Footer>
       {#snippet feedback()}
-        {#if failure}<Notice class="mb-2 max-h-20 overflow-y-auto">{failure}</Notice>{/if}
+        {#if error}<Notice class="mb-2 max-h-20 overflow-y-auto">{error}</Notice>{/if}
       {/snippet}
       <p
         class="mr-auto flex min-w-0 items-center gap-2 text-label"
@@ -363,14 +361,14 @@ function close() {
           <Spinner
             size={12}
             class="text-text-muted"
-          /><span class="text-text-muted">Checking</span>
-        {:else if problem || errors}
+          /><span class="text-text-muted">Checking&hellip;</span>
+        {:else if checkError || errors}
           <span class="size-1.5 shrink-0 rounded-full bg-danger"></span><span>
-            {problem ? "Couldn't check this mapping" : errors === 1 ? "1 problem to fix" : `${errors} problems to fix`}
+            {checkError ? "Couldn't check this mapping" : `${countLabel(errors, "problem")} to fix`}
           </span>
         {:else if checked}
           <span class="size-1.5 shrink-0 rounded-full bg-success"></span><span>
-            Ready{warnings ? ` \u00b7 ${warnings === 1 ? "1 warning" : `${warnings} warnings`}` : ""}
+            Ready{warnings ? ` \u00b7 ${countLabel(warnings, "warning")}` : ""}
           </span>
         {/if}
       </p>
@@ -382,8 +380,7 @@ function close() {
     <AlertDialog.Root bind:open={discarding}>
       <AlertDialog.Confirm
         title="Discard changes?"
-        confirmLabel="Discard"
-        variant="danger"
+        confirmLabel="Discard changes"
         busy={false}
         onconfirm={() => {
           discarding = false;

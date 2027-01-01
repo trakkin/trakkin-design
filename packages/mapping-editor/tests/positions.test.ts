@@ -40,11 +40,11 @@ test("season headers and episode buttons follow field roles in both apps", () =>
 
 test("selecting a season includes episodes on the next page without loading later seasons", async () => {
   const listing = new Listing({ target: "episode", fields }, null, async (cursor) => {
-    if (cursor === null) return { rows: [row({ season: "1", episode: "1" })], next: "more", complete: false };
+    if (cursor === null) return { rows: [row({ season: "1", episode: "1" })], nextCursor: "more", complete: false };
     assert.equal(cursor, "more");
     return {
       rows: [row({ season: "1", episode: "2" }), row({ season: "2", episode: "1" })],
-      next: "later",
+      nextCursor: "later",
       complete: false,
     };
   });

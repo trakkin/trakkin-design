@@ -88,7 +88,7 @@ function remove(index: number) {
   {:else}
     <button
       type="button"
-      class="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-panel border border-dashed border-border-strong py-9 text-label font-[520] text-text-secondary transition-colors duration-(--motion-fast) hover:border-accent/50 hover:text-text-primary"
+      class="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-panel border border-dashed border-border-strong py-9 text-label font-medium text-text-secondary transition-colors duration-(--motion-fast) hover:border-accent/50 hover:text-text-primary"
       onclick={() => (picking = 0)}
     >
       <Search

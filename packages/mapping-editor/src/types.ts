@@ -59,7 +59,7 @@ export type MappingPositionView = { context: Record<string, string>; cursor: str
 export type MappingPositions = {
   views?: MappingPositionView[];
   rows: MappingPosition[];
-  next: string | null;
+  nextCursor: string | null;
   complete: boolean;
 };
 

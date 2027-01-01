@@ -45,7 +45,7 @@ function listed(id: string, form: EntryForm, entry: MappingEntry, listings: List
   const [first] = views;
   const view = chosenView(views, pieces) ?? views.find(({ cursor }) => cursor === shown) ?? first;
   const listing = view === first ? base : listings.of(reference, part, view.cursor);
-  const { groups, next } = listing.page;
+  const { groups, nextCursor } = listing.page;
   const counts = pieces.map(() => 0);
   const sections = groups.map((group, at) => {
     let chosen = 0;
@@ -64,7 +64,7 @@ function listed(id: string, form: EntryForm, entry: MappingEntry, listings: List
   });
   const beyond = pieces.filter((piece, index) => {
     const size = extent(piece);
-    return piece.length && (size === Infinity ? !counts[index] || next !== null : counts[index] !== size);
+    return piece.length && (size === Infinity ? !counts[index] || nextCursor !== null : counts[index] !== size);
   });
   return { part, base, view, listing, sections, beyond };
 }

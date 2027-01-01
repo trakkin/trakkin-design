@@ -1,5 +1,6 @@
 <script lang="ts">
 import { Dialog, LoadingState, Notice, SectionHeading, Select, TextInput } from "@trakkin/svelte";
+import { getAbortSignal } from "svelte";
 import { useEditorSource } from "./context";
 import EntrySummary from "./EntrySummary.svelte";
 import { pastedReference, splitReference, unlisted } from "./reference";
@@ -15,7 +16,7 @@ let query = $state(source().query ?? "");
 let picked = $state<string>();
 let entries = $state<MappingEntry[]>([]);
 let loading = $state(false);
-let failure = $state("");
+let error = $state("");
 let input = $state<HTMLInputElement>();
 let active = $state(0);
 let chosen = $state<Record<string, string>>({});
@@ -30,28 +31,25 @@ const choices = $derived.by(() => {
 });
 
 $effect(() => {
-  const controller = new AbortController();
+  const signal = getAbortSignal();
   const from = pasted ? undefined : origin || undefined;
   active = 0;
   chosen = {};
   entries = [];
-  failure = "";
+  error = "";
   loading = !!term;
   if (!term) return;
   const timer = setTimeout(async () => {
     try {
-      const results = await source().search(term, controller.signal, from);
-      if (!controller.signal.aborted) entries = results;
+      const results = await source().search(term, signal, from);
+      if (!signal.aborted) entries = results;
     } catch (cause) {
-      if (!controller.signal.aborted) failure = cause instanceof Error ? cause.message : "Search failed.";
+      if (!signal.aborted) error = cause instanceof Error ? cause.message : "Couldn't search the catalog.";
     } finally {
-      if (!controller.signal.aborted) loading = false;
+      if (!signal.aborted) loading = false;
     }
   }, 180);
-  return () => {
-    clearTimeout(timer);
-    controller.abort();
-  };
+  return () => clearTimeout(timer);
 });
 
 function pick(entry: MappingEntry) {
@@ -127,12 +125,12 @@ function keys(event: KeyboardEvent) {
       {#if pasted && query.trimEnd() !== query && !query.trimStart().startsWith('"')}
         <p class="text-label text-text-muted">Use double quotes to keep spaces at the end of a reference.</p>
       {/if}
-      {#if failure}
-        <Notice>{failure}</Notice>
+      {#if error}
+        <Notice>{error}</Notice>
       {:else if loading}
         <LoadingState
           inline
-          label="Searching"
+          label="Searching&hellip;"
         />
       {:else if term && !choices.length}
         <p class="text-label text-text-muted">No entries found.</p>
