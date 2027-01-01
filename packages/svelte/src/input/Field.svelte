@@ -27,10 +27,13 @@ const id = $props.id();
 const help = $derived(error || description);
 </script>
 
-<div class={["grid min-w-0 content-start", compact ? "gap-1" : "gap-1.5", className]}>
+<div class={["grid min-w-0 grid-cols-1 content-start", compact ? "gap-1" : "gap-1.5", className]}>
   <label
     {...restProps}
-    class={["grid min-w-0", compact ? "gap-1 text-meta text-text-muted" : "gap-1.5 text-label text-text-secondary"]}
+    class={[
+      "grid min-w-0 grid-cols-1",
+      compact ? "gap-1 text-meta text-text-muted" : "gap-1.5 text-label text-text-secondary",
+    ]}
   >
     <span>
       {label}{#if required}<span class="text-danger"> *</span>{/if}
