@@ -100,6 +100,17 @@ test("the kit contains complete, reproducible archives and platform icon sizes",
   const paths = readdirSync(directory, { recursive: true, withFileTypes: true }).filter((file) => file.isFile());
   assert.equal(paths.length, Object.keys(files).length);
   for (const [path, bytes] of Object.entries(files)) assert.ok(readFileSync(join(out, path)).equals(bytes), path);
+
+  const banner = sharp(join(directory, "trakkin-banner.png"));
+  const { width, height } = await banner.metadata();
+  assert.deepEqual([width, height], [1920, 448]);
+  // A missing screenshot still renders a valid PNG with an empty dark window.
+  const window = await banner.extract({ left: 1100, top: 160, width: 800, height: 280 }).greyscale().raw().toBuffer();
+  assert.ok(
+    window.some((value) => value > 200),
+    "Expected the catalog in the banner",
+  );
+
   for (const { name } of styles) {
     const style = join(directory, name.toLowerCase());
     assert.deepEqual(readdirSync(join(style, "favicon")).sort(), [

@@ -66,6 +66,7 @@ function scopeReferences(document: Document, prefix: string) {
   for (const element of elements) {
     for (const attr of element.attributes) {
       if (attr.localName === "href") {
+        if (element.tagName === "image" && attr.value.startsWith("data:image/png;base64,")) continue;
         attr.value = fragment(attr.value);
       } else if (attr.name === "aria-labelledby" || attr.name === "aria-describedby") {
         attr.value = attr.value.trim().split(/\s+/).map(reference).join(" ");

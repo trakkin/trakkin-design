@@ -1,4 +1,5 @@
 import { desktop, icon, mobileIcon, symbol } from "./artwork";
+import { banner } from "./banner";
 import { frames, icns, ico, png } from "./icons";
 import { canvas, faviconSizes, markHeight, markWidth, styles, tile, type Style } from "./settings";
 import { designSheet } from "./sheet";
@@ -86,6 +87,8 @@ export async function buildKit(master = readMaster(), variants = styles) {
   const sheet = preview(master, variants);
   kit["trakkin-design-sheet.svg"] = Buffer.from(sheet);
   kit["trakkin-design-sheet.png"] = await png(sheet, { opaque: true });
+  kit["trakkin-banner.png"] = await banner(master, variants[0]);
+  assets["banner.png"] = kit["trakkin-banner.png"];
   for (const style of variants) await icons(master, style, kit, assets);
   return { kit, assets };
 }
