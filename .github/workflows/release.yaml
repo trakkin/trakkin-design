@@ -18,7 +18,9 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - id: release
-        uses: trakkin/.github/release@main
+        uses: trakkin/.github/release@0285fd88ad27137a7efcd9b891ffcac1338a5e7b
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
       - name: Publish GitHub Release
         if: steps.release.outputs.tag
         env:
