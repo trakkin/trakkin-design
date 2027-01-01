@@ -17,6 +17,6 @@ let { title, children }: Props = $props();
     {@render children()}
   </AlertDialog.Description>
   {#snippet footer()}
-    <AlertDialogCancel>Close</AlertDialogCancel>
+    <AlertDialogCancel variant="secondary">Close</AlertDialogCancel>
   {/snippet}
 </AlertDialogContent>
