@@ -73,5 +73,5 @@
 }
 
 @utility selected-row {
-  @apply bg-accent/8;
+  @apply bg-accent/8 shadow-[inset_2px_0_var(--accent)];
 }

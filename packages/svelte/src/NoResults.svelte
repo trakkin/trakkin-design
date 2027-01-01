@@ -1,5 +1,5 @@
 <script lang="ts">
-import RotateCcw from "@lucide/svelte/icons/rotate-ccw";
+import FunnelX from "@lucide/svelte/icons/funnel-x";
 import SearchX from "@lucide/svelte/icons/search-x";
 import Button from "./button/Button.svelte";
 import EmptyState from "./EmptyState.svelte";
@@ -27,7 +27,7 @@ let { title, description, clearLabel = "Clear filters", fill = false, href, oncl
   {#snippet actions()}
     <Button
       size="sm"
-      icon={RotateCcw}
+      icon={FunnelX}
       {href}
       onclick={onclear}
     >
